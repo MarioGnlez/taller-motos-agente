@@ -1,10 +1,18 @@
 """Configuracion centralizada, leida de .env."""
 
+from decimal import Decimal
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = ROOT / "data"
+CHROMA_DIR = ROOT / ".chroma"
+DRAFTS_DIR = ROOT / "salidas" / "borradores"
+
+# Deben coincidir con data/politicas.md.
+LABOR_RATE_EUR = Decimal("48")
+VAT_RATE = Decimal("0.21")
 
 
 class Settings(BaseSettings):
