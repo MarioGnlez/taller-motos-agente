@@ -151,3 +151,32 @@ def test_run_request_reports_usage(monkeypatch, settings):
     assert result.llamadas == 1
     assert result.tokens > 0
     assert result.segundos >= 0
+
+
+def test_balance_is_cached_for_a_few_minutes(monkeypatch, settings):
+    calls = []
+    clock = [1000.0]
+    monkeypatch.setattr(limits.time, "monotonic", lambda: clock[0])
+
+    def fake_get(url, headers=None, timeout=None):
+        calls.append(url)
+        request = httpx.Request("GET", url)
+        return httpx.Response(200, json={"data": {"limit_remaining": 5.0}}, request=request)
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+    assert check_key_balance() == 5.0 and check_key_balance() == 5.0
+    assert calls == ["https://openrouter.ai/api/v1/key"]
+    clock[0] += limits.BALANCE_TTL_S + 1
+    check_key_balance()
+    assert len(calls) == 2
+
+
+def test_balance_is_skipped_for_other_endpoints(settings):
+    settings.llm_base_url = "http://localhost:8000/v1"
+    assert check_key_balance() is None  # httpx.get fallaria el test (conftest)
+
+
+def test_balance_only_trusts_the_openrouter_host(settings):
+    assert limits._is_openrouter("https://openrouter.ai/api/v1")
+    assert not limits._is_openrouter("https://openrouter.ai.evil.example/v1")
+    assert not limits._is_openrouter("http://localhost:11434/v1")

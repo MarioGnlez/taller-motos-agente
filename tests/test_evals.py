@@ -7,6 +7,7 @@ from taller_agent import evals, tracing
 from taller_agent.config import Settings
 from taller_agent.limits import BudgetExceeded
 from taller_agent.pipeline import Intento, VerifiedResult
+from taller_agent.ratelimit import DailyLimitReached
 from taller_agent.schemas import LineaPresupuesto, Moto, Presupuesto, TipoPeticion
 from taller_agent.verifier import Fallo, Veredicto
 
@@ -132,7 +133,8 @@ def test_plan_batch_dry_run_estimates_without_calling(tmp_path):
 
 def test_run_batch_saves_results_and_summary(tmp_path):
     plan = _plan(tmp_path)
-    runner = FakeRunner(_run(), _run((False, True)), _run((False, False, False)), _run())
+    # El caso sin gasto (e04) va primero; despues los de pago en el orden del dataset.
+    runner = FakeRunner(_run(), _run(), _run((False, True)), _run((False, False, False)))
     balance = []
     outcome = evals.run_batch(plan, runner, PRICE, tmp_path / "res", lambda: balance.append(1))
     assert outcome.ejecutados == 4 and outcome.detenido_por is None
@@ -170,7 +172,7 @@ def test_budget_exceeded_stops_whole_batch_and_case_is_retried(tmp_path):
     runner = FakeRunner(_run(), BudgetExceeded("sin saldo"), _run())
     outcome = evals.run_batch(plan, runner, PRICE, tmp_path / "res", lambda: None)
     assert outcome.ejecutados == 1 and "sin saldo" in outcome.detenido_por
-    assert [r["id"] for r in evals.load_results("v1", tmp_path / "res")] == ["e01"]
+    assert [r["id"] for r in evals.load_results("v1", tmp_path / "res")] == ["e04"]
     summary = json.loads((tmp_path / "res" / "v1" / "resumen.json").read_text(encoding="utf-8"))
     assert summary["lote"]["pendientes"] == 3
 
@@ -181,7 +183,9 @@ def test_balance_failure_stops_before_any_case(tmp_path):
 
     runner = FakeRunner(_run())
     outcome = evals.run_batch(_plan(tmp_path), runner, PRICE, tmp_path / "res", broke)
-    assert outcome.ejecutados == 0 and not runner.calls
+    # Solo se ejecuta el caso rechazado por alcance, que no necesita saldo.
+    assert outcome.ejecutados == 1 and len(runner.calls) == 1
+    assert "saldo insuficiente" in outcome.detenido_por
 
 
 def test_aggregate_metrics():
@@ -282,3 +286,41 @@ def test_fetch_remote_and_rebuild_results():
     assert [f["criterio"] for f in results[0]["intentos"][0]["fallos"]] == ["C1", "C4"]
     assert evals.aggregate_metrics(results)["coste_medio_usd"] is None
     assert "Trazas de la version en Langfuse: 2" in evals.remote_summary(traces, results)
+
+
+def test_plan_orders_free_first_and_estimates_requests(tmp_path):
+    casos = evals.load_dataset(_dataset(tmp_path))
+    settings = Settings(_env_file=None, llm_cache=True, max_tokens_per_request=1000)
+    plan = evals.plan_batch(casos, "v1", 100.0, False, settings, tmp_path / "res")
+    assert [c.id for c in plan.to_run] == ["e04", "e01", "e02", "e03"]
+    # Mantenimiento completo: 1 llamada del agente y el juez no hace falta; fuera de alcance: 0.
+    # Las tres peticiones iguales cuentan una vez porque la cache sirve las otras dos.
+    assert plan.requests_estimated == 1 and plan.duplicates == 2
+
+
+def test_estimates_depend_on_cache_and_judge_mode(tmp_path):
+    casos = evals.load_dataset(_dataset(tmp_path))
+    caso = casos[0]
+    base = {"_env_file": None, "max_tokens_per_request": 1000}
+    assert evals.estimate_requests(caso, Settings(**base, judge_mode="siempre")) == 2
+    assert evals.estimate_requests(caso, Settings(**base, judge_mode="nunca")) == 1
+    assert evals.estimate_requests(casos[3], Settings(**base, judge_mode="siempre")) == 0
+    ambiguous = caso.model_copy(update={"peticion": "Mi MT-07 hace un ruido raro en los frenos"})
+    assert evals.estimate_requests(ambiguous, Settings(**base, judge_mode="auto")) == 2
+    plan = evals.plan_batch(casos, "v1", 100.0, False, Settings(**base, llm_cache=False))
+    assert plan.requests_estimated == 3 and plan.duplicates == 0  # sin cache cada una gasta
+
+
+def test_daily_limit_stops_batch_cleanly_and_resume_continues(tmp_path):
+    plan = _plan(tmp_path)
+    runner = FakeRunner(_run(), _run(), DailyLimitReached("tope diario"))
+    outcome = evals.run_batch(plan, runner, PRICE, tmp_path / "res", lambda: None)
+    assert outcome.ejecutados == 2 and "tope diario" in outcome.detenido_por
+    summary = json.loads((tmp_path / "res" / "v1" / "resumen.json").read_text(encoding="utf-8"))
+    assert summary["lote"]["pendientes"] == 2
+    resumed = _plan(tmp_path, resume=True)
+    assert [c.id for c in resumed.skipped] == ["e01", "e04"]
+    rest = evals.run_batch(
+        resumed, FakeRunner(_run(), _run()), PRICE, tmp_path / "res", lambda: None
+    )
+    assert rest.ejecutados == 2 and rest.detenido_por is None

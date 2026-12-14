@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -9,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"
 CHROMA_DIR = ROOT / ".chroma"
 DRAFTS_DIR = ROOT / "salidas" / "borradores"
+CACHE_DIR = ROOT / ".cache"
 
 # Deben coincidir con data/politicas.md.
 LABOR_RATE_EUR = Decimal("48")
@@ -23,6 +25,8 @@ class Settings(BaseSettings):
     openrouter_api_key: str = ""
     openrouter_model: str = ""
     openrouter_judge_model: str = ""
+    # Cualquier servidor compatible con OpenAI; el chequeo de saldo solo aplica a OpenRouter.
+    llm_base_url: str = "https://openrouter.ai/api/v1"
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
     langfuse_host: str = ""
@@ -36,6 +40,14 @@ class Settings(BaseSettings):
     max_output_tokens: int = 2500
     min_remaining_usd: float = 0.30
     request_timeout_s: float = 60
+    # Claves gratuitas: los limites son por numero de peticiones, no por tokens (ratelimit.py).
+    requests_per_minute: int = 12
+    daily_request_cap: int = 40
+    llm_cache: bool = True
+    # Cache de respuestas del LLM y contador diario (ignorado por git).
+    cache_dir: Path = CACHE_DIR
+    # auto: el juez LLM solo cuando C4/C5 no se pueden resolver en codigo; siempre; nunca.
+    judge_mode: Literal["auto", "siempre", "nunca"] = "auto"
     # Evaluacion por lotes (evals/run_eval.py). El precio es una mezcla conservadora de
     # entrada y salida por millon de tokens; ajustalo al modelo real.
     eval_price_per_mtok_usd: float = 3.0

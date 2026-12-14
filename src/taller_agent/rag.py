@@ -132,6 +132,14 @@ def interval_chunk(model: str, km: int) -> Chunk | None:
     return None
 
 
+def general_data(model: str) -> str | None:
+    """Texto de la seccion "Datos generales" del manual del modelo."""
+    for chunk in _manual_chunks():
+        if chunk.model == model and chunk.section.endswith("Datos generales"):
+            return chunk.text
+    return None
+
+
 def build_index(data_dir: Path = DATA_DIR, persist_dir: Path = CHROMA_DIR) -> int:
     """Reconstruye el indice desde cero y devuelve el numero de fragmentos."""
     chunks = load_chunks(data_dir)

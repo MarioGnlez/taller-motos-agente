@@ -60,7 +60,6 @@ def test_build_agent_registers_tools():
         "consultar_catalogo",
         "consultar_tiempos",
         "calcular_total",
-        "guardar_borrador",
     }
 
 

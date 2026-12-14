@@ -28,6 +28,8 @@ Variables de `.env`:
 | `OPENROUTER_JUDGE_MODEL` | Modelo del juez de C4 y C5; si falta se usa el del agente |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` | Trazas; sin ellas el agente funciona sin trazas |
 
+Para claves gratuitas de OpenRouter (modelos `:free`, con limites por numero de peticiones) hay variables opcionales: `LLM_BASE_URL`, `REQUESTS_PER_MINUTE`, `DAILY_REQUEST_CAP`, `LLM_CACHE` y `JUDGE_MODE`, descritas en [docs/dev/como-ejecutar.md](docs/dev/como-ejecutar.md).
+
 Los topes de gasto (`MAX_STEPS`, `MAX_LLM_CALLS`, `MAX_RUN_SECONDS`, `MAX_TOKENS_PER_RUN`, `MAX_TOKENS_PER_REQUEST`, `MAX_OUTPUT_TOKENS`, `MIN_REMAINING_USD`, `REQUEST_TIMEOUT_S`, `EVAL_PRICE_PER_MTOK_USD`, `EVAL_MAX_USD`) son opcionales y tienen valor por defecto. La tabla con su significado esta en [docs/dev/como-ejecutar.md](docs/dev/como-ejecutar.md).
 
 ## Uso

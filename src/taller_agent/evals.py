@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from taller_agent import tracing
 from taller_agent.agent import ConfigError
 from taller_agent.config import ROOT, Settings, get_settings
+from taller_agent.context import analizar
 from taller_agent.limits import BudgetExceeded, check_key_balance
 from taller_agent.pipeline import AgentApiError, VerifiedResult
 from taller_agent.schemas import Presupuesto, TipoPeticion
@@ -149,6 +150,23 @@ class BatchPlan:
     free: list[Caso]
     max_usd: float
     max_estimated_usd: float
+    # Peticiones al LLM del lote (agente y juez), para compararlas con el tope diario.
+    requests_estimated: int = 0
+    duplicates: int = 0
+
+
+def estimate_requests(caso: Caso, settings: Settings) -> int:
+    """Peticiones al LLM que gastara un caso en el camino normal: 0 fuera de alcance, 1 con el
+    agente y 1 mas si el juez hace falta (JUDGE_MODE). Los reintentos no se cuentan.
+    """
+    if not clasificar_peticion(caso.peticion).dentro:
+        return 0
+    judge = {"siempre": 1, "nunca": 0}.get(settings.judge_mode)
+    if judge is None:
+        a = analizar(caso.peticion)
+        clear = not a.sintoma and a.completo and a.tipo in ("mantenimiento", "consulta_pieza")
+        judge = 0 if clear and not (a.piezas and a.tipo != "consulta_pieza") else 1
+    return 1 + judge
 
 
 def plan_batch(
@@ -159,14 +177,29 @@ def plan_batch(
     settings: Settings | None = None,
     results_dir: Path = RESULTS_DIR,
 ) -> BatchPlan:
-    """Decide que casos se ejecutan y cuanto podrian costar como maximo, sin llamar a nada."""
+    """Decide que casos se ejecutan y cuanto podrian costar, sin llamar a nada.
+
+    Ordena de menos a mas peticiones al LLM (los rechazados por alcance no gastan nada), de
+    modo que si el tope diario corta el lote queden hechos cuantos mas casos mejor. Con la
+    cache activa, una peticion repetida no vuelve a gastar: se cuenta una sola vez.
+    """
     settings = settings or get_settings()
     skipped = [c for c in casos if resume and result_path(version, c.id, results_dir).is_file()]
-    to_run = [c for c in casos if c not in skipped]
+    pending = [c for c in casos if c not in skipped]
+    to_run = sorted(pending, key=lambda c: estimate_requests(c, settings))
     free = [c for c in to_run if not clasificar_peticion(c.peticion).dentro]
     paid = len(to_run) - len(free)
     estimated = min(max_usd, paid * max_case_cost(settings))
-    return BatchPlan(version, to_run, skipped, free, max_usd, estimated)
+    seen: set[str] = set()
+    requests = duplicates = 0
+    for caso in to_run:
+        key = _norm(caso.peticion)
+        if settings.llm_cache and key in seen:
+            duplicates += 1
+            continue
+        seen.add(key)
+        requests += estimate_requests(caso, settings)
+    return BatchPlan(version, to_run, skipped, free, max_usd, estimated, requests, duplicates)
 
 
 @dataclass

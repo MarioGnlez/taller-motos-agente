@@ -5,17 +5,20 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.outputs import LLMResult
 
 from taller_agent.config import Settings, get_settings
+from taller_agent.llm_cache import HIT_FLAG
 
 logger = logging.getLogger(__name__)
 
-KEY_URL = "https://openrouter.ai/api/v1/key"
 BALANCE_TIMEOUT_S = 10
+# El saldo no cambia entre dos peticiones seguidas: una consulta HTTP cada pocos minutos basta.
+BALANCE_TTL_S = 300
 # Sin usage_metadata se estima por exceso: 1 token cada 3 caracteres.
 CHARS_PER_TOKEN = 3
 
@@ -58,12 +61,18 @@ class RunGuard(BaseCallbackHandler):
         self._clock = clock
         self._start = clock()
         self.llm_calls = 0
+        # Llamadas servidas por la cache: cuentan para el tope de bucles pero no son uso real.
+        self.cache_hits = 0
         self.tokens = 0
         self._prompt_tokens_estimate = 0
 
     @property
     def seconds(self) -> float:
         return self._clock() - self._start
+
+    @property
+    def real_calls(self) -> int:
+        return self.llm_calls - self.cache_hits
 
     def _check_time(self) -> None:
         if self.seconds > self.limits.max_run_seconds:
@@ -99,6 +108,9 @@ class RunGuard(BaseCallbackHandler):
         for generations in response.generations:
             for gen in generations:
                 message = getattr(gen, "message", None)
+                if (getattr(message, "response_metadata", None) or {}).get(HIT_FLAG):
+                    self.cache_hits += 1
+                    return
                 usage = getattr(message, "usage_metadata", None)
                 if usage:
                     used += usage.get("total_tokens") or (
@@ -114,18 +126,23 @@ class RunGuard(BaseCallbackHandler):
         self._check_time()
 
 
-def check_key_balance() -> float | None:
-    """Consulta el saldo de la clave en OpenRouter (gratis). Falla cerrando.
+_balance_cache: tuple[float, float | None] | None = None
 
-    Devuelve el saldo en USD, o None si la clave no tiene limite. Lanza BudgetExceeded si
-    queda menos de MIN_REMAINING_USD o si no se puede saber el saldo.
-    """
-    settings = get_settings()
-    if not settings.openrouter_api_key:
-        raise BudgetExceeded("Falta OPENROUTER_API_KEY: no se puede comprobar el saldo.")
+
+def reset_balance_cache() -> None:
+    global _balance_cache
+    _balance_cache = None
+
+
+def _is_openrouter(base_url: str) -> bool:
+    host = urlparse(base_url).hostname or ""
+    return host == "openrouter.ai" or host.endswith(".openrouter.ai")
+
+
+def _fetch_remaining(settings: Settings) -> float | None:
     try:
         response = httpx.get(
-            KEY_URL,
+            f"{settings.llm_base_url.rstrip('/')}/key",
             headers={"Authorization": f"Bearer {settings.openrouter_api_key}"},
             timeout=BALANCE_TIMEOUT_S,
         )
@@ -134,7 +151,7 @@ def check_key_balance() -> float | None:
         remaining = data.get("limit_remaining")
         if remaining is None:
             remaining = (data.get("effective_budget") or {}).get("remaining_usd")
-        remaining = None if remaining is None else float(remaining)
+        return None if remaining is None else float(remaining)
     except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as exc:
         # Solo el tipo de error: el texto de la excepcion no debe arrastrar datos de la peticion.
         logger.error("No se pudo consultar el saldo de OpenRouter (%s).", type(exc).__name__)
@@ -142,6 +159,29 @@ def check_key_balance() -> float | None:
             "No se pudo comprobar el saldo de la clave de OpenRouter; por seguridad no se "
             "ejecuta la peticion."
         ) from None
+
+
+def check_key_balance() -> float | None:
+    """Consulta el saldo de la clave en OpenRouter (gratis) y lo guarda unos minutos.
+
+    Solo aplica si LLM_BASE_URL es OpenRouter; con otro servidor no hay nada que consultar.
+    Devuelve el saldo en USD, o None si la clave no tiene limite (caso de las claves
+    gratuitas). Lanza BudgetExceeded si queda menos de MIN_REMAINING_USD o si no se puede
+    saber el saldo (falla cerrando).
+    """
+    global _balance_cache
+    settings = get_settings()
+    if not _is_openrouter(settings.llm_base_url):
+        logger.info("Endpoint distinto de OpenRouter: no se comprueba el saldo.")
+        return None
+    if not settings.openrouter_api_key:
+        raise BudgetExceeded("Falta OPENROUTER_API_KEY: no se puede comprobar el saldo.")
+    now = time.monotonic()
+    if _balance_cache and now - _balance_cache[0] < BALANCE_TTL_S:
+        remaining = _balance_cache[1]
+    else:
+        remaining = _fetch_remaining(settings)
+        _balance_cache = (now, remaining)
     if remaining is None:
         logger.info("La clave de OpenRouter no tiene limite de gasto.")
         return None

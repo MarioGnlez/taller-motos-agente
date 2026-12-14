@@ -14,11 +14,11 @@ flowchart TD
     T --> R[buscar_manual RAG Chroma]
     T --> D[Catalogo y tiempos CSV]
     T --> K[Calculo determinista armar_presupuesto y calcular_total]
-    T --> G[guardar_borrador salidas/borradores]
+    UI --> G[Guarda el borrador en salidas/borradores]
     A --> B[Presupuesto estructurado]
     B --> V[Verificador verifier.py]
     V --> CD[C1 C2 C3 C6 en codigo]
-    V --> J[C4 C5 LLM juez]
+    V --> J[C4 C5 en codigo o LLM juez]
     V --> UI
     FA --> UI
     UI --> H[Mecanico: aprobar, editar o rechazar]

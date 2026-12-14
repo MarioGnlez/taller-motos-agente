@@ -113,7 +113,7 @@ def test_calcular_total_empty():
 def test_langchain_tool_wrapper():
     result = calcular_total.invoke({"lineas": [{"descripcion": "Revision", "horas": "1"}]})
     assert result == {"subtotal": "48.00", "iva": "10.08", "total": "58.08"}
-    assert len(TOOLS) == 9
+    assert len(TOOLS) == 8
 
 
 def test_guardar_borrador_writes_json_and_markdown(tmp_path: Path):

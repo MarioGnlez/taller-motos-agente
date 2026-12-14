@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 
 _CENT = Decimal("0.01")
 _BRANDS = {name.partition(" ")[0].lower(): name.partition(" ")[0] for name in CANONICAL}
-_KM = re.compile(r"(?:(\d+)\s*mil|(\d{1,3}(?:\.\d{3})+|\d+))\s*(?:km|kms|kilometros)\b")
+_KM = re.compile(r"(?:(\d+)\s*mil|(\d{1,3}(?:\.\d{3})+|\d+))\s*(?:km|kms|kilometros)\b(?!/)")
 _YEAR = re.compile(r"\b(19[5-9]\d|20[0-3]\d)\b")
 _UNKNOWN_MODEL = "Modelo no reconocido: {name!r}. Modelos disponibles: " + ", ".join(CANONICAL)
 
@@ -248,6 +248,15 @@ def alternativas_pieza_fn(ref: str, modelo: str) -> ResultadoAlternativas:
     return ResultadoAlternativas(ref=ref, modelo=canonical, alternativas=found, mensaje=message)
 
 
+def aviso_stock(pieza: Pieza, cantidad: int, modelo: str) -> str:
+    alts = [a.ref for a in alternativas_pieza_fn(pieza.ref, modelo).alternativas]
+    suggestion = f" Alternativas con stock: {', '.join(alts)}." if alts else ""
+    return (
+        f"Aviso de stock: {pieza.ref} ({pieza.descripcion}) tiene stock {pieza.stock} y se "
+        f"piden {cantidad}.{suggestion}"
+    )
+
+
 def armar_presupuesto_fn(
     modelo: str, operaciones: list[str], piezas: list[PiezaPedida]
 ) -> ResultadoArmado:
@@ -284,12 +293,7 @@ def armar_presupuesto_fn(
             )
         )
         if part.stock < wanted.cantidad:
-            alts = [a.ref for a in alternativas_pieza_fn(part.ref, canonical).alternativas]
-            suggestion = f" Alternativas con stock: {', '.join(alts)}." if alts else ""
-            notes.append(
-                f"Aviso de stock: {part.ref} ({part.descripcion}) tiene stock {part.stock} y se "
-                f"piden {wanted.cantidad}.{suggestion}"
-            )
+            notes.append(aviso_stock(part, wanted.cantidad, canonical))
     return ResultadoArmado(
         modelo=canonical, lineas=lines, totales=calcular_total_fn(lines), observaciones=notes
     )
@@ -445,15 +449,6 @@ def calcular_total(lineas: list[LineaPresupuesto]) -> dict:
     return calcular_total_fn(lineas).model_dump(mode="json")
 
 
-@tool
-def guardar_borrador(presupuesto: Presupuesto) -> dict:
-    """Guarda el borrador del presupuesto para que lo revise un mecanico.
-
-    Se guarda siempre con estado pendiente_revision. No se envia nada al cliente.
-    """
-    return guardar_borrador_fn(presupuesto).model_dump(mode="json")
-
-
 TOOLS = [
     extraer_datos_peticion,
     intervalo_mantenimiento,
@@ -463,5 +458,4 @@ TOOLS = [
     buscar_alternativas,
     armar_presupuesto,
     calcular_total,
-    guardar_borrador,
 ]

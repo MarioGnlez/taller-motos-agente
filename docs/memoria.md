@@ -22,13 +22,13 @@ El proyecto usa PLN en cinco puntos. Para cada uno se indica el componente y que
 | Extraccion de entidades (marca, modelo, anio, km, sintoma o servicio) | Primer paso del agente | El LLM rellena el borrador estructurado; `extraer_datos_peticion` (expresiones regulares y `models.py`) da una primera lectura de marca, modelo, anio y km |
 | Recuperacion semantica | `buscar_manual` sobre `data/manual/` y `data/politicas.md` | Embeddings locales `paraphrase-multilingual-MiniLM-L12-v2` y Chroma |
 | Generacion estructurada | El borrador sale como objeto `Presupuesto` (Pydantic) mediante `response_format` de DeepAgents | El LLM, validado por el esquema |
-| Evaluacion semantica | Criterios C4 y C5 | Un LLM juez (`OPENROUTER_JUDGE_MODEL`) con salida estructurada por function calling |
+| Evaluacion semantica | Criterios C4 y C5 | En codigo si el caso es claro (mantenimiento o consulta de pieza puros con datos completos) y, si hay duda, un LLM juez (`OPENROUTER_JUDGE_MODEL`) con salida estructurada por function calling; `JUDGE_MODE` lo configura |
 
 El plan permitia usar un modelo de decision (clasificador que devuelve probabilidades) para C4 y C5. La implementacion actual usa un LLM como juez y no un modelo de decision aparte; queda como mejora en el apartado 8.
 
 ### Que hace el LLM y que hace el codigo
 
-El LLM interpreta lenguaje y decide que herramientas llamar. Todo lo que tiene una respuesta exacta lo hace codigo:
+El LLM interpreta lenguaje y redacta el borrador. Todo lo que tiene una respuesta exacta lo hace codigo, y se ejecuta antes de llamar al agente (`context.py`) para que, con claves gratuitas que limitan las peticiones y no los tokens, el caso normal necesite una sola llamada al modelo; las herramientas quedan para lo que falte:
 
 - `extraer_datos_peticion`: marca, modelo canonico, anio y km con expresiones regulares y una tabla de alias de modelos. El LLM no tiene que deducir "mt07" a mano.
 - `intervalo_mantenimiento`: localiza en el manual el tramo de km que contiene el kilometraje pedido, comparando numeros. Los embeddings no comparan cifras, asi que no se delega en la busqueda semantica.
@@ -67,11 +67,13 @@ flowchart TD
     T --> R[buscar_manual RAG Chroma]
     T --> D[Catalogo y tiempos CSV]
     T --> K[Calculo determinista armar_presupuesto y calcular_total]
-    T --> G[guardar_borrador salidas/borradores]
+    S -- dentro o dudosa --> CX[Contexto precalculado context.py sin LLM]
+    CX --> A
+    UI --> G[Guarda el borrador en salidas/borradores]
     A --> B[Presupuesto estructurado]
     B --> V[Verificador verifier.py]
     V --> CD[C1 C2 C3 C6 en codigo]
-    V --> J[C4 C5 LLM juez]
+    V --> J[C4 C5 en codigo o LLM juez]
     V --> UI
     FA --> UI
     UI --> H[Mecanico: aprobar, editar o rechazar]
@@ -129,7 +131,8 @@ Los modulos y el flujo de datos estan descritos en [dev/arquitectura.md](dev/arq
 | `buscar_alternativas` | Determinista | Piezas equivalentes compatibles y con stock |
 | `armar_presupuesto` | Determinista | Lineas con precios y horas reales, totales y avisos |
 | `calcular_total` | Determinista | Subtotal, IVA 21 % y total |
-| `guardar_borrador` | Accion | Escribe JSON y Markdown con estado `pendiente_revision` |
+
+El borrador lo guarda el codigo (la interfaz o el CLI), no el agente, para no gastar una llamada.
 
 **Datos ilustrativos** (`data/`): un manual por modelo (Yamaha MT-07, Yamaha TMAX 560, Honda CB500F, Honda PCX 125, Kawasaki Z650, KTM 390 Duke, BMW R 1250 GS, Suzuki V-Strom 650) mas `guia_sintomas.md`, `politicas.md` (IVA 21 %, tarifa de 48 EUR/h, trabajos que el taller no hace), `catalogo.csv` (78 piezas, algunas sin stock) y `tiempos.csv` (40 operaciones). `uv run python -m taller_agent.data_check` los valida.
 
@@ -187,7 +190,7 @@ Pendiente: un caso real en el que el evaluador detecta un fallo y el reintento l
 
 - Los datos son ilustrativos. Un taller real tendria que cargar su catalogo, sus tiempos y los manuales del fabricante.
 - Siempre hay una persona en el bucle. El verificador reduce errores, no los elimina, y no sustituye al mecanico.
-- No esta verificado con un LLM real: el agente, el juez, la interfaz de principio a fin y las trazas en Langfuse solo se han probado con modelos falsos y mocks (159 tests sin red). La clave de OpenRouter usada hasta ahora se agoto en el incidente descrito arriba.
+- No esta verificado con un LLM real: el agente, el juez, la interfaz de principio a fin y las trazas en Langfuse solo se han probado con modelos falsos y mocks (202 tests sin red). La clave de OpenRouter usada hasta ahora se agoto en el incidente descrito arriba.
 - El filtro de alcance es deterministico y se equivoca hacia dejar pasar: una peticion ajena sin palabras reconocidas, o que mezcla moto y otro tema, llega al agente y depende del prompt y de C5.
 - C4 y C5 dependen de un LLM juez, que puede fallar. Un modelo de decision (clasificador barato con probabilidades) seria una alternativa por probar.
 - Los subagentes `task` y el sistema de ficheros de deepagents siguen activos; los topes de `limits.py` los cubren, pero no estan desactivados.

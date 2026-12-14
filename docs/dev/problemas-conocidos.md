@@ -5,3 +5,6 @@
 - `BudgetExceeded` no se debe reintentar en el bucle de verificacion.
 - Con una clave sin limite, la comprobacion de saldo no protege.
 - macOS no se prueba en la CI (decision del 2026-12-14). Si se usa en macOS, solo Apple Silicon: `onnxruntime`, dependencia de Chroma, no publica ruedas para macOS Intel.
+- Claves gratuitas: el contador diario es local (por proceso y fichero) y cuenta cada intento, reintentos de 429 incluidos; si se comparte la clave con otra aplicacion, el tope real puede alcanzarse antes que el local. El cuerpo exacto de los 429 de OpenRouter no esta comprobado con respuestas reales.
+- deepagents anade sus propias herramientas (planificacion, ficheros, subagentes); el prompt pide no usarlas, pero un modelo real podria gastar llamadas en ellas. Solo esta comprobado el flujo con modelo falso (una llamada).
+- La cache en disco repite la misma respuesta: para evaluar un cambio de prompt o de modelo hay que desactivarla (`LLM_CACHE=false`).

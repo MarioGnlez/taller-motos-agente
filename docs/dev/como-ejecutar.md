@@ -36,6 +36,23 @@ Cada peticion al agente tiene varios topes independientes (`src/taller_agent/lim
 | `MIN_REMAINING_USD` | 0.30 | Saldo minimo de la clave para permitir una ejecucion |
 | `REQUEST_TIMEOUT_S` | 60 | Timeout de cada llamada HTTP al modelo |
 
+## Claves gratuitas: limites por numero de peticiones
+
+Los modelos `:free` de OpenRouter limitan las peticiones (del orden de 20 por minuto y un tope diario bajo), no los tokens. El objetivo es gastar el minimo de llamadas al modelo por peticion de cliente: una del agente en el camino normal y ninguna o una del juez. Variables opcionales:
+
+| Variable | Defecto | Efecto |
+|---|---|---|
+| `LLM_BASE_URL` | `https://openrouter.ai/api/v1` | Servidor compatible con OpenAI. La comprobacion de saldo solo se hace si es OpenRouter |
+| `REQUESTS_PER_MINUTE` | 12 | Cubo de fichas: espera en vez de fallar |
+| `DAILY_REQUEST_CAP` | 40 | Tope diario de peticiones reales (agente y juez); al alcanzarlo se lanza `BudgetExceeded` antes de llamar. Contador en `.cache/uso_diario.json`, se reinicia a las 00:00 UTC |
+| `LLM_CACHE` | true | Cache en disco de respuestas (`.cache/llm_cache.sqlite`). Un acierto no llama al modelo ni cuenta en el contador diario; se registra en el log y las trazas de Langfuse se siguen creando |
+| `JUDGE_MODE` | auto | `auto`: C4 y C5 en codigo si el caso es claro y juez LLM si hay duda; `siempre`: juez siempre; `nunca`: sin juez (C4 y C5 quedan "no evaluado" en los casos dudosos) |
+| `CACHE_DIR` | `.cache` | Carpeta de la cache y del contador |
+
+Un 429 por minuto se reintenta como mucho 2 veces, esperando `Retry-After` o un retroceso exponencial; un 429 diario agotado para la ejecucion con un mensaje claro. El saldo se consulta como mucho cada 5 minutos y una clave sin limite de gasto (`limit_remaining` null) se permite. Para repetir una ejecucion sin gastar, deja `LLM_CACHE=true`; para medir de verdad, ponlo a `false` o borra `.cache/llm_cache.sqlite`.
+
+`run_eval.py --dry-run` muestra las peticiones estimadas al LLM frente al tope diario y lo que queda hoy. Los casos fuera de alcance no gastan, van primero, y el resto se ordena de menos a mas peticiones; si el tope diario corta el lote, `--resume` lo continua al dia siguiente.
+
 ## Bucle de mejora (evals)
 
 La logica esta en `src/taller_agent/evals.py`; los scripts de `evals/` solo son la entrada. Los casos salen de `evals/dataset.jsonl` y los resultados se guardan en `evals/resultados/<version>/<id>.json` (mas `resumen.json`).
