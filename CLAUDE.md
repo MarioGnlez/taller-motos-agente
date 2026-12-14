@@ -18,4 +18,4 @@ Ver [docs/dev/como-ejecutar.md](docs/dev/como-ejecutar.md). Resumen: `uv sync`, 
 - Al terminar cada fase se actualizan este fichero y `docs/dev/`.
 
 ## Estado actual
-Fases 0 y 1 hechas (andamiaje y datos). Siguiente: fase 2 (RAG y herramientas). Ver [docs/dev/progreso.md](docs/dev/progreso.md).
+Fases 0, 1 y 2 hechas (andamiaje, datos, RAG y herramientas). Siguiente: fase 3 (bucle del agente), que necesita las claves de OpenRouter y Langfuse en `.env`. Ver [docs/dev/progreso.md](docs/dev/progreso.md).
