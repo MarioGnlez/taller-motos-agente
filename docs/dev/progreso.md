@@ -9,11 +9,13 @@
 | 4 Verificacion | bloqueado | Codigo y tests sin red hechos (`verifier.py`, `run_verified` en `pipeline.py`). Falta el caso documentado con traza real, que necesita clave de OpenRouter con saldo y las de Langfuse; el juez real tampoco esta probado |
 | 5 Interfaz Gradio | codigo hecho | `app/app.py` y `drafts.py`, 143 tests sin red. Arranca (`uv run app/app.py`, puerto 7860). Falta probar el flujo completo en navegador con LLM real |
 | 6 Bucle de mejora | pendiente | |
-| 7 Memoria | pendiente | |
-| 8 Pulido y entrega | pendiente | |
+| 7 Memoria | borrador escrito | `docs/memoria.md` con los 9 puntos y los diagramas en `docs/diagramas/`. El punto 7 (bucle de mejora) y los enlaces del punto 9 quedan marcados como pendientes: se rellenan con `docs/mejora/` tras ejecutar las evals con LLM real |
+| 8 Pulido y entrega | borrador escrito | README completo, `docs/guion_video.md` con lista de comprobacion y `CHANGELOG.md`. Falta: capturas de la interfaz, video, trazas publicas y modelo final (Mario). El bucle de eventos opcional no se ha hecho |
 
 ## Bloqueado por Mario
-- Claves de OpenRouter y Langfuse en `.env`.
+- Claves de OpenRouter (con saldo) y Langfuse en `.env`.
+- Decidir el modelo final, grabar el video y hacer publicas las trazas.
+- Con las claves: ejecutar la v1, analizar, hacer la v2, comparar y rellenar el punto 7 de la memoria.
 
 ## Pedido por Mario (2026-12-14)
 - [x] **Bloqueo de temas ajenos:** `scope.py` rechaza sin LLM lo claramente ajeno (integrado en `run_request` y `run_verified`), el prompt v1 limita el rol y C5 del juez no contesta lo ajeno. Tests en `tests/test_scope.py`. Falta el conjunto de evals con casos trampa fuera de tema (fase 6) y probarlo con LLM real.

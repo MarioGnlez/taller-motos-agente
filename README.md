@@ -1,23 +1,89 @@
 # Taller Motos Bahia: agente de presupuestos
 
-Agente que prepara borradores de presupuesto para un taller de motos ficticio a partir de peticiones en texto libre. Una persona revisa cada borrador; el agente nunca envia nada al cliente.
+Agente que prepara borradores de presupuesto para un taller de motos ficticio a partir de peticiones en texto libre (mantenimiento por kilometraje, averia por sintoma, consulta de pieza). Un verificador comprueba cada borrador con seis criterios y una persona lo aprueba, edita o rechaza en una interfaz web. El agente nunca envia nada al cliente.
 
-Los precios, referencias, tiempos e intervalos de los datos son ilustrativos y no proceden de ningun fabricante.
+Los precios, referencias, tiempos e intervalos de mantenimiento de `data/` son ilustrativos. No proceden de ningun fabricante ni de un taller real. Los modelos de moto si son reales.
+
+Documento de entrega: [docs/memoria.md](docs/memoria.md). Alcance del encargo: [PLAN.md](PLAN.md).
 
 ## Requisitos
-Python 3.12 y [uv](https://docs.astral.sh/uv/).
+- Python 3.12 y [uv](https://docs.astral.sh/uv/).
+- Windows, Linux o macOS en Apple Silicon. La CI cubre Ubuntu y Windows; macOS no se prueba.
+- Una clave de OpenRouter con saldo y, para las trazas, una cuenta de Langfuse. Sin clave de OpenRouter solo funcionan los tests, el indexado y la validacion de datos.
 
 ## Instalacion
 ```
 uv sync
 cp .env.example .env
 ```
-Rellena en `.env` las claves de OpenRouter y Langfuse.
+En Windows PowerShell, `Copy-Item .env.example .env`. Rellena en `.env` las claves y los modelos.
 
-## Desarrollo
+## Configuracion
+Variables de `.env`:
+
+| Variable | Para que sirve |
+|---|---|
+| `OPENROUTER_API_KEY` | Clave de OpenRouter |
+| `OPENROUTER_MODEL` | Modelo del agente (el modelo final no esta decidido) |
+| `OPENROUTER_JUDGE_MODEL` | Modelo del juez de C4 y C5; si falta se usa el del agente |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` | Trazas; sin ellas el agente funciona sin trazas |
+
+Los topes de gasto (`MAX_STEPS`, `MAX_LLM_CALLS`, `MAX_RUN_SECONDS`, `MAX_TOKENS_PER_RUN`, `MAX_TOKENS_PER_REQUEST`, `MAX_OUTPUT_TOKENS`, `MIN_REMAINING_USD`, `REQUEST_TIMEOUT_S`, `EVAL_PRICE_PER_MTOK_USD`, `EVAL_MAX_USD`) son opcionales y tienen valor por defecto. La tabla con su significado esta en [docs/dev/como-ejecutar.md](docs/dev/como-ejecutar.md).
+
+## Uso
+Indexar el manual para el RAG (la primera vez descarga el modelo de embeddings):
 ```
-uv run pytest
+uv run python -m taller_agent.rag
+```
+
+Una peticion desde la linea de comandos:
+```
+uv run python -m taller_agent.pipeline "Mi Yamaha MT-07 tiene 20000 km, que le toca de mantenimiento?"
+```
+
+Interfaz web (puerto 7860):
+```
+uv run app/app.py
+```
+Escribe la peticion o elige un ejemplo, revisa el borrador, el veredicto por criterio y las fuentes, y pulsa Aprobar, Editar o Rechazar. Los borradores se guardan en `salidas/borradores/` (JSON y Markdown) y la decision se envia a Langfuse como puntuacion `decision_humana`.
+
+Capturas de la interfaz: pendiente, irán en `docs/img/`.
+
+Evaluaciones (bucle de mejora). Cada lote gasta dinero, por eso hay flags de seguridad:
+```
+uv run evals/run_eval.py --version v1 --dry-run              # lista los casos y el gasto maximo, sin llamar a nada
+uv run evals/run_eval.py --version v1 --limit 5              # los 5 primeros casos
+uv run evals/run_eval.py --version v1 --yes --max-usd 1.5    # lote completo con tope de gasto
+uv run evals/run_eval.py --version v1 --yes --resume         # continua sin repetir los casos hechos
+uv run evals/analyze_traces.py --version v1                  # informe de fallos en docs/mejora/
+uv run evals/comparar.py v1 v2                               # comparativa y grafica en docs/mejora/
+```
+Empieza siempre por `--dry-run`. Mas de 5 casos exigen `--yes`, y el lote se detiene al alcanzar `--max-usd` (por defecto 2,0 USD estimados). Detalle en [docs/dev/como-ejecutar.md](docs/dev/como-ejecutar.md).
+
+## Estructura
+```
+src/taller_agent/   agente, herramientas, RAG, verificador, filtro de alcance, topes, trazas
+  prompts/          un prompt por version del agente (v1.md)
+app/app.py          interfaz Gradio
+evals/              dataset de 40 casos y scripts del bucle de mejora
+data/               manuales por modelo, politicas, catalogo y tiempos (ilustrativos)
+docs/               memoria, guion del video, diagramas y documentacion de desarrollo (docs/dev)
+salidas/borradores/ borradores generados (no se versionan)
+tests/              tests sin red ni LLM
+```
+Como encajan los modulos: [docs/dev/arquitectura.md](docs/dev/arquitectura.md).
+
+## Tests
+```
+uv run pytest -q
 uv run ruff check .
+uv run ruff format --check .
 ```
+Los tests no llaman a OpenRouter ni a Langfuse: usan modelos y jueces falsos.
 
-El resto del README (uso, estructura y limitaciones) se completa en la fase 8.
+## Limitaciones
+- Datos ilustrativos.
+- Siempre hay una persona en el bucle; el diagnostico definitivo es presencial.
+- El agente, el juez y la interfaz de principio a fin no se han probado todavia con un LLM real, y la v1 y la v2 de las evaluaciones no se han ejecutado.
+- El bucle de eventos (opcional) no esta implementado.
+- Problemas y peculiaridades conocidos: [docs/dev/problemas-conocidos.md](docs/dev/problemas-conocidos.md).
