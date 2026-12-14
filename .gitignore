@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.chroma/
+data/.indice/
+salidas/borradores/*
+!salidas/borradores/.gitkeep
+evals/resultados/*
+!evals/resultados/.gitkeep
