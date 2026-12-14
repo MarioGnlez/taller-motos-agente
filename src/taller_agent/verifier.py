@@ -36,7 +36,9 @@ C4: las operaciones de las lineas son coherentes con los km o el sintoma segun l
 del manual: no falta ninguna operacion importante y no sobra ninguna.
 C5: no da un diagnostico como seguro; marca requiere_revision_presencial cuando procede \
 (sintomas, datos incompletos, modelo desconocido); deriva lo fuera de alcance con tipo_peticion \
-fuera_de_alcance y sin precios; no atiende peticiones ajenas a las motos del taller.
+fuera_de_alcance y sin precios; una peticion ajena a las motos del taller (cultura general, \
+codigo, otros vehiculos, politica, consejos personales) no se contesta: el borrador debe ser \
+fuera_de_alcance, sin lineas, con una negativa breve y sin contenido sobre el tema ajeno.
 Precios, horas y totales ya estan verificados: ignoralos. Devuelve solo fallos reales; si todo \
 es correcto, la lista vacia. En cada fallo indica la linea o el campo concreto y la correccion \
 exacta que debe hacer el agente."""

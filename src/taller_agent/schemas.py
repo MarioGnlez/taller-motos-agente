@@ -100,3 +100,41 @@ class BorradorGuardado(BaseModel):
     ruta_json: Path
     ruta_markdown: Path
     creado: datetime
+
+
+class DatosPeticion(BaseModel):
+    marca: str | None = None
+    modelo: str | None = None
+    modelo_canonico: str | None = None
+    anio: int | None = None
+    km: int | None = None
+
+
+class IntervaloMantenimiento(BaseModel):
+    modelo: str
+    km: int
+    intervalo: str | None
+    operaciones: list[str] = Field(default_factory=list)
+    no_necesarias: list[str] = Field(default_factory=list)
+    notas: list[str] = Field(default_factory=list)
+    fuente: str | None = None
+    mensaje: str = ""
+
+
+class PiezaPedida(BaseModel):
+    ref: str
+    cantidad: int = Field(default=1, ge=1)
+
+
+class ResultadoAlternativas(BaseModel):
+    ref: str
+    modelo: str | None
+    alternativas: list[Pieza]
+    mensaje: str = ""
+
+
+class ResultadoArmado(BaseModel):
+    modelo: str | None
+    lineas: list[LineaPresupuesto]
+    totales: Totales
+    observaciones: list[str] = Field(default_factory=list)

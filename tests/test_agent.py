@@ -52,6 +52,10 @@ def test_build_agent_registers_tools():
     graph = agent.build_agent("v1", model=_fake_model(_final_answer()))
     assert graph is not None
     assert {t.name for t in TOOLS} == {
+        "extraer_datos_peticion",
+        "intervalo_mantenimiento",
+        "buscar_alternativas",
+        "armar_presupuesto",
         "buscar_manual",
         "consultar_catalogo",
         "consultar_tiempos",

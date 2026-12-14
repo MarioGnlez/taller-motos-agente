@@ -14,6 +14,7 @@ from taller_agent.agent import ConfigError, build_agent
 from taller_agent.config import get_settings
 from taller_agent.limits import BudgetExceeded, Limits, RunGuard, check_key_balance
 from taller_agent.schemas import Estado, Presupuesto
+from taller_agent.scope import clasificar_peticion, presupuesto_fuera_de_alcance
 from taller_agent.verifier import (
     CRITERIOS,
     Judge,
@@ -39,6 +40,7 @@ class RunResult:
     llamadas: int = 0
     tokens: int = 0
     segundos: float = 0.0
+    fuera_de_alcance: bool = False
 
 
 @dataclass
@@ -57,6 +59,7 @@ class VerifiedResult:
     llamadas: int = 0
     tokens: int = 0
     segundos: float = 0.0
+    fuera_de_alcance: bool = False
     aprobado: bool = field(init=False)
 
     def __post_init__(self) -> None:
@@ -110,7 +113,12 @@ def run_request(
     `shared` es el RunGuard de la peticion completa (agente, juez y reintentos).
 
     Lanza BudgetExceeded si se alcanza algun tope o no queda saldo; no hay que reintentarla.
+    Una peticion claramente ajena a las motos se rechaza antes, sin LLM ni comprobar saldo.
     """
+    alcance = clasificar_peticion(text)
+    if not alcance.dentro:
+        logger.info("Rechazada por alcance sin llamar al modelo: %s", alcance.motivo)
+        return RunResult(presupuesto_fuera_de_alcance(), intento, [], None, fuera_de_alcance=True)
     if check_balance:
         check_key_balance()
     agent = build_agent(version)
@@ -178,8 +186,15 @@ def run_verified(
 
     Si tras `max_reintentos` el borrador sigue sin aprobarse, o se agota el tope de tokens
     de la peticion, sale con estado no_verificado y los fallos en observaciones.
-    BudgetExceeded no se reintenta: se propaga.
+    BudgetExceeded no se reintenta: se propaga. Lo claramente ajeno a las motos se rechaza
+    antes de gastar nada (ni agente ni juez) y sale con `fuera_de_alcance`.
     """
+    alcance = clasificar_peticion(text)
+    if not alcance.dentro:
+        logger.info("Rechazada por alcance sin llamar al modelo: %s", alcance.motivo)
+        draft = presupuesto_fuera_de_alcance()
+        intento = Intento(1, draft, Veredicto(aprobado=True), None)
+        return VerifiedResult(draft, [intento], None, fuera_de_alcance=True)
     if check_balance:
         check_key_balance()
     shared = RunGuard(_request_limits(max_reintentos))
