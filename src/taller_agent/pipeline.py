@@ -12,9 +12,11 @@ from langgraph.errors import GraphRecursionError
 from taller_agent import tracing
 from taller_agent.agent import ConfigError, build_agent
 from taller_agent.config import get_settings
+from taller_agent.context import construir_contexto, normalizar_borrador
 from taller_agent.limits import BudgetExceeded, Limits, RunGuard, check_key_balance
 from taller_agent.schemas import Estado, Presupuesto
 from taller_agent.scope import clasificar_peticion, presupuesto_fuera_de_alcance
+from taller_agent.tools import guardar_borrador_fn
 from taller_agent.verifier import (
     CRITERIOS,
     Judge,
@@ -89,14 +91,42 @@ def _translate_api_errors() -> Iterator[None]:
         yield
     except openai.AuthenticationError as exc:
         raise AgentApiError(
-            "OpenRouter rechazo la clave (401): revisa OPENROUTER_API_KEY."
+            "El servidor del modelo rechazo la clave (401): revisa OPENROUTER_API_KEY."
         ) from exc
     except openai.RateLimitError as exc:
-        raise AgentApiError("OpenRouter indica demasiadas peticiones o sin saldo (429).") from exc
+        # Los 429 por minuto ya se reintentaron en ratelimit.py; los diarios llegan como
+        # DailyLimitReached (BudgetExceeded) y no pasan por aqui.
+        raise AgentApiError(
+            "El servidor indica demasiadas peticiones o sin saldo (429) y se agotaron los "
+            "reintentos: espera un minuto y vuelve a intentarlo."
+        ) from exc
     except openai.APITimeoutError as exc:
-        raise AgentApiError("OpenRouter no respondio a tiempo (timeout).") from exc
+        raise AgentApiError("El servidor del modelo no respondio a tiempo (timeout).") from exc
     except openai.APIConnectionError as exc:
-        raise AgentApiError("No se pudo conectar con OpenRouter: revisa la red.") from exc
+        raise AgentApiError(
+            "No se pudo conectar con el servidor del modelo: revisa la red."
+        ) from exc
+
+
+def _precompute(text: str) -> str:
+    """Contexto determinista de la peticion; si falla, el agente usa las herramientas."""
+    try:
+        return construir_contexto(text)
+    except Exception:
+        logger.exception("No se pudo precalcular el contexto: el agente usara herramientas.")
+        return ""
+
+
+def _first_message(
+    contexto: str, text: str, feedback: list[str] | None, previous: Presupuesto | None
+) -> str:
+    request = _user_message(text, feedback, previous)
+    if not contexto:
+        return request
+    return (
+        "Contexto precalculado por el taller con codigo (ya resuelto: no repitas estas "
+        f"consultas).\n{contexto}\n\nPeticion del cliente:\n{request}"
+    )
 
 
 def run_request(
@@ -107,10 +137,13 @@ def run_request(
     check_balance: bool = True,
     borrador_anterior: Presupuesto | None = None,
     shared: RunGuard | None = None,
+    contexto: str | None = None,
 ) -> RunResult:
     """Pasa la peticion al agente. `feedback` son las correcciones del verificador.
 
-    `shared` es el RunGuard de la peticion completa (agente, juez y reintentos).
+    `shared` es el RunGuard de la peticion completa (agente, juez y reintentos). `contexto` es
+    el contexto precalculado (se calcula aqui si no se pasa); sin LLM, una llamada al modelo
+    basta en el caso normal.
 
     Lanza BudgetExceeded si se alcanza algun tope o no queda saldo; no hay que reintentarla.
     Una peticion claramente ajena a las motos se rechaza antes, sin LLM ni comprobar saldo.
@@ -122,14 +155,15 @@ def run_request(
     if check_balance:
         check_key_balance()
     agent = build_agent(version)
+    if contexto is None:
+        contexto = _precompute(text)
     trace_id = tracing.new_trace_id()
     handler = tracing.create_handler(trace_id)
     guard = RunGuard()
     callbacks = [guard] + ([shared] if shared else []) + ([handler] if handler else [])
     config = {"callbacks": callbacks, "recursion_limit": get_settings().max_steps}
-    payload = {
-        "messages": [{"role": "user", "content": _user_message(text, feedback, borrador_anterior)}]
-    }
+    content = _first_message(contexto, text, feedback, borrador_anterior)
+    payload = {"messages": [{"role": "user", "content": content}]}
     try:
         with _translate_api_errors(), tracing.trace_attributes(version, intento):
             result = agent.invoke(payload, config=config)
@@ -140,12 +174,13 @@ def run_request(
     finally:
         tracing.flush()
         logger.info(
-            "Uso: %d llamadas al modelo, %d tokens, %.1f s",
-            guard.llm_calls,
+            "Uso: %d llamadas al modelo (%d de cache), %d tokens, %.1f s",
+            guard.real_calls,
+            guard.cache_hits,
             guard.tokens,
             guard.seconds,
         )
-    presupuesto = result["structured_response"]
+    presupuesto = normalizar_borrador(result["structured_response"])
     tracing.score(trace_id, "tipo_peticion", presupuesto.tipo_peticion.value)
     tracing.flush()
     return RunResult(
@@ -153,7 +188,7 @@ def run_request(
         intentos=intento,
         fuentes=presupuesto.fuentes,
         trace_id=trace_id,
-        llamadas=guard.llm_calls,
+        llamadas=guard.real_calls,
         tokens=guard.tokens,
         segundos=guard.seconds,
     )
@@ -198,7 +233,10 @@ def run_verified(
     if check_balance:
         check_key_balance()
     shared = RunGuard(_request_limits(max_reintentos))
-    judge = judge or build_llm_judge(shared)
+    mode = get_settings().judge_mode
+    if judge is None and mode != "nunca":
+        judge = build_llm_judge(shared)
+    contexto = _precompute(text)
     intentos: list[Intento] = []
     feedback: list[str] | None = None
     previous: Presupuesto | None = None
@@ -211,9 +249,10 @@ def run_verified(
             check_balance=False,
             borrador_anterior=previous,
             shared=shared,
+            contexto=contexto,
         )
         with _translate_api_errors():
-            veredicto = verify(text, run.presupuesto, judge)
+            veredicto = verify(text, run.presupuesto, judge, mode)
         resumen = "; ".join(f"{f.criterio}: {f.detalle}" for f in veredicto.fallos) or None
         tracing.score_evaluation(run.trace_id, veredicto.aprobado, resumen)
         tracing.flush()
@@ -234,8 +273,9 @@ def run_verified(
             }
         )
     logger.info(
-        "Uso total: %d llamadas, %d tokens, %.1f s en %d intentos",
-        shared.llm_calls,
+        "Uso total: %d llamadas reales al modelo (%d de cache), %d tokens, %.1f s en %d intentos",
+        shared.real_calls,
+        shared.cache_hits,
         shared.tokens,
         shared.seconds,
         len(intentos),
@@ -244,7 +284,7 @@ def run_verified(
         presupuesto,
         intentos,
         final.trace_id,
-        llamadas=shared.llm_calls,
+        llamadas=shared.real_calls,
         tokens=shared.tokens,
         segundos=shared.seconds,
     )
@@ -271,6 +311,9 @@ def main() -> None:
         for fallo in intento.veredicto.fallos:
             print(f"    - {fallo.criterio}: {fallo.detalle} -> {fallo.correccion}")
     logger.info("Traza: %s", result.trace_id or "sin trazas")
+    if result.presupuesto.tipo_peticion.value != "fuera_de_alcance":
+        guardado = guardar_borrador_fn(result.presupuesto)
+        logger.info("Borrador guardado en %s", guardado.ruta_json)
     print(result.presupuesto.model_dump_json(indent=2))
 
 

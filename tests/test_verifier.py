@@ -13,12 +13,13 @@ from taller_agent.schemas import (
     Presupuesto,
     TipoPeticion,
 )
-from taller_agent.tools import calcular_total_fn
+from taller_agent.tools import calcular_total_fn, consultar_tiempos_fn, intervalo_mantenimiento_fn
 from taller_agent.verifier import (
     Fallo,
     check_c1,
     check_c2,
     check_c3,
+    check_c4_c5_en_codigo,
     check_c6,
     estado_por_criterio,
     verify,
@@ -225,3 +226,32 @@ def test_shared_guard_is_a_run_guard_with_request_limits():
     limits = pipeline._request_limits(2)
     assert limits.max_tokens_per_run == Settings(_env_file=None).max_tokens_per_request
     assert RunGuard(limits).limits.max_llm_calls == 3 * (Settings(_env_file=None).max_llm_calls + 1)
+
+
+def test_c4_in_code_flags_missing_interval_operations_without_the_judge():
+    text = "Mi MT-07 tiene 19800 km y me toca la revision"
+    complete = [
+        LineaPresupuesto(descripcion=op, horas=consultar_tiempos_fn(op, "MT-07").horas)
+        for op in intervalo_mantenimiento_fn("MT-07", 19800).operaciones
+    ]
+    draft = _budget(lineas=complete)
+    assert check_c4_c5_en_codigo(text, draft) == (True, [])
+    short = _budget(lineas=complete[:-1])
+    resolved, fallos = check_c4_c5_en_codigo(text, short)
+    assert resolved and fallos[0].criterio == "C4" and complete[-1].descripcion in fallos[0].detalle
+    judge = FakeJudge()
+    assert not verify(text, short, judge, "auto").aprobado and judge.calls == 0
+
+
+def test_c4_in_code_defers_ambiguous_cases_to_the_judge():
+    text = "Mi MT-07 tiene 19800 km, toca revision y chirria el freno"
+    assert check_c4_c5_en_codigo(text, _budget()) == (False, [])
+    assert check_c4_c5_en_codigo("revision de mi moto", _budget()) == (False, [])
+
+
+def test_judge_is_not_called_again_while_deterministic_failures_persist():
+    judge = FakeJudge()
+    bad = _budget(total=Decimal("1"))
+    for _ in range(3):
+        assert not verify("peticion", bad, judge, "siempre").aprobado
+    assert judge.calls == 0

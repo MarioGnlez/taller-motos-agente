@@ -6,7 +6,11 @@ from taller_agent.data_check import MODELS
 
 CANONICAL = tuple(MODELS.values())
 
-_ALIASES = {"Yamaha TMAX 560": ("tmax",), "Suzuki V-Strom 650": ("vstrom",)}
+_ALIASES = {
+    "Yamaha TMAX 560": ("tmax",),
+    "Suzuki V-Strom 650": ("vstrom",),
+    "Honda PCX 125": ("pcx",),
+}
 
 
 def _norm(text: str) -> str:

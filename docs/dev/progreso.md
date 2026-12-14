@@ -12,6 +12,9 @@
 | 7 Memoria | borrador escrito | `docs/memoria.md` con los 9 puntos y los diagramas en `docs/diagramas/`. El punto 7 (bucle de mejora) y los enlaces del punto 9 quedan marcados como pendientes: se rellenan con `docs/mejora/` tras ejecutar las evals con LLM real |
 | 8 Pulido y entrega | borrador escrito | README completo, `docs/guion_video.md` con lista de comprobacion y `CHANGELOG.md`. Falta: capturas de la interfaz, video, trazas publicas y modelo final (Mario). El bucle de eventos opcional no se ha hecho |
 
+## Optimizar peticiones para claves gratuitas
+- [x] Contexto precalculado (`context.py`), prompt v1 para una sola llamada, `normalizar_borrador`, limitador por minuto y contador diario (`ratelimit.py`), gestion de 429, cache en disco (`llm_cache.py`), `JUDGE_MODE`, `LLM_BASE_URL` con saldo cacheado y `run_eval` con estimacion de peticiones. Medido con modelo falso: camino normal 1 llamada del agente y 0 del juez; fuera de alcance 0. Sin comprobar con un modelo real (`:free`).
+
 ## Bloqueado por Mario
 - Claves de OpenRouter (con saldo) y Langfuse en `.env`.
 - Decidir el modelo final, grabar el video y hacer publicas las trazas.

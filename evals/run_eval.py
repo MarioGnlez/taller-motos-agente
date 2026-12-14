@@ -15,6 +15,7 @@ from taller_agent.evals import (
     select_cases,
 )
 from taller_agent.pipeline import run_verified
+from taller_agent.ratelimit import get_gate
 
 logger = logging.getLogger("run_eval")
 
@@ -49,6 +50,19 @@ def main() -> int:
         f"--resume). Gasto maximo estimado: {plan.max_estimated_usd:.2f} USD "
         f"(tope del lote {plan.max_usd:.2f} USD)."
     )
+    gate = get_gate()
+    used = gate.counter.used()
+    print(
+        f"Peticiones estimadas al LLM: {plan.requests_estimated} "
+        f"({plan.duplicates} repetidas servidas por la cache); tope diario {gate.daily_cap}, "
+        f"usadas hoy {used}, quedan {max(0, gate.daily_cap - used)}."
+    )
+    if plan.requests_estimated > gate.daily_cap - used:
+        print(
+            "El lote no cabe en lo que queda hoy: se detendra al llegar al tope y se podra "
+            "continuar con --resume.",
+            file=sys.stderr,
+        )
     if args.dry_run:
         for caso in plan.to_run:
             print(f"  {caso.id} [{caso.tipo}]{' (sin gasto)' if caso in plan.free else ''}")
@@ -62,6 +76,7 @@ def main() -> int:
     print(f"Ejecutados {outcome.ejecutados}, gasto estimado {outcome.gasto_usd:.4f} USD.")
     if outcome.detenido_por:
         print(f"Lote detenido: {outcome.detenido_por}", file=sys.stderr)
+        print("Reanuda mas tarde con --resume: los casos hechos no se repiten.", file=sys.stderr)
         return 1
     return 0
 

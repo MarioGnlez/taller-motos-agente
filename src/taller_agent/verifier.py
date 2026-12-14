@@ -1,4 +1,4 @@
-"""Evaluador del borrador: criterios C1-C6 (C1, C2, C3 y C6 en codigo; C4 y C5 con un LLM juez)."""
+"""Evaluador del borrador: C1-C3 y C6 en codigo; C4 y C5 en codigo o con un juez LLM."""
 
 import logging
 from collections.abc import Callable
@@ -8,14 +8,17 @@ from pydantic import BaseModel, Field
 
 from taller_agent.agent import build_chat_model
 from taller_agent.config import get_settings
+from taller_agent.context import analizar
 from taller_agent.limits import RunGuard
 from taller_agent.models import resolve_model
 from taller_agent.schemas import Estado, LineaPresupuesto, Presupuesto, TipoPeticion
 from taller_agent.tools import (
+    _words,
     buscar_manual_fn,
     calcular_total_fn,
     consultar_tiempos_fn,
     es_compatible,
+    intervalo_mantenimiento_fn,
     pieza_por_ref,
 )
 
@@ -54,6 +57,8 @@ class Veredicto(BaseModel):
     aprobado: bool
     fallos: list[Fallo] = Field(default_factory=list)
     juez_llamado: bool = False
+    # C4 y C5 se evaluaron en codigo (caso claro): no son "no evaluado" aunque no haya juez.
+    c4_c5_en_codigo: bool = False
 
 
 class _JuicioLLM(BaseModel):
@@ -290,12 +295,85 @@ def build_llm_judge(shared: RunGuard) -> Judge:
     return judge
 
 
-def verify(texto: str, borrador: Presupuesto, judge: Judge) -> Veredicto:
-    """Evalua C1-C6. El juez solo se llama si los criterios deterministas pasan."""
+def _labour_ops(p: Presupuesto, model: str) -> set[str]:
+    """Nombres normalizados de las operaciones de mano de obra de las lineas."""
+    ops = set()
+    for line in p.lineas:
+        if line.ref or not line.horas:
+            continue
+        time = consultar_tiempos_fn(line.descripcion, model)
+        ops.add(_words(time.operacion if time.horas is not None else line.descripcion))
+    return ops
+
+
+def check_c4_c5_en_codigo(texto: str, p: Presupuesto) -> tuple[bool, list[Fallo]]:
+    """Resuelve C4 y C5 sin LLM en los casos claros; (False, []) si hay ambiguedad.
+
+    Mantenimiento puro con modelo y km: C4 compara las lineas con las operaciones del
+    intervalo del manual (falta alguna: fallo concreto; sobra alguna: duda para el juez) y
+    C5 no aplica porque no hay diagnostico. Consulta de pieza pura: solo piezas, sin mano de
+    obra. Averias, combinadas, datos incompletos y modelos desconocidos van al juez.
+    """
+    a = analizar(texto)
+    model = _model_of(p)
+    if a.sintoma or model is None or model != a.datos.modelo_canonico:
+        return False, []
+    if a.piezas and a.tipo != "consulta_pieza":
+        return False, []
+    if a.tipo == "consulta_pieza":
+        pure = p.tipo_peticion is TipoPeticion.CONSULTA_PIEZA and p.lineas
+        return bool(pure and not any(line.horas for line in p.lineas)), []
+    if a.tipo != "mantenimiento" or a.datos.km is None:
+        return False, []
+    if p.tipo_peticion is not TipoPeticion.MANTENIMIENTO:
+        return False, []
+    interval = intervalo_mantenimiento_fn(model, a.datos.km)
+    if not interval.operaciones:
+        return False, []
+    required = {_words(op): op for op in interval.operaciones}
+    present = _labour_ops(p, model)
+    missing = [op for key, op in required.items() if key not in present]
+    if missing:
+        return True, [
+            Fallo(
+                criterio="C4",
+                detalle=(
+                    f"Faltan operaciones del intervalo de {interval.intervalo} "
+                    f"({interval.fuente}): " + "; ".join(missing) + "."
+                ),
+                correccion=(
+                    "Anade una linea de mano de obra (sin ref) por cada operacion que falta, con "
+                    "ese nombre exacto."
+                ),
+            )
+        ]
+    if present - set(required):
+        return False, []
+    return True, []
+
+
+def verify(
+    texto: str, borrador: Presupuesto, judge: Judge | None, mode: str | None = None
+) -> Veredicto:
+    """Evalua C1-C6. C1-C3 y C6 siempre en codigo; el juez solo si estos pasan.
+
+    JUDGE_MODE: `auto` resuelve C4 y C5 en codigo cuando el caso es claro y llama al juez en
+    el resto; `siempre` lo llama siempre; `nunca` no lo llama y deja C4 y C5 como no
+    evaluados en los casos ambiguos.
+    """
+    mode = mode or get_settings().judge_mode
     fallos = [*check_c1(borrador), *check_c2(borrador), *check_c3(borrador), *check_c6(borrador)]
     if fallos:
         logger.info("Evaluador: %d fallos deterministas, no se llama al juez.", len(fallos))
         return Veredicto(aprobado=False, fallos=fallos)
+    if mode != "siempre":
+        resuelto, fallos = check_c4_c5_en_codigo(texto, borrador)
+        if resuelto:
+            logger.info("Evaluador: C4 y C5 resueltos en codigo (%d fallos).", len(fallos))
+            return Veredicto(aprobado=not fallos, fallos=fallos, c4_c5_en_codigo=True)
+        if mode == "nunca" or judge is None:
+            logger.info("Evaluador: caso ambiguo y sin juez; C4 y C5 quedan sin evaluar.")
+            return Veredicto(aprobado=True)
     fallos = judge(texto, borrador)
     logger.info("Evaluador: el juez devuelve %d fallos.", len(fallos))
     return Veredicto(aprobado=not fallos, fallos=fallos, juez_llamado=True)
@@ -304,11 +382,12 @@ def verify(texto: str, borrador: Presupuesto, judge: Judge) -> Veredicto:
 def estado_por_criterio(veredicto: Veredicto) -> dict[str, str]:
     """ok, falla o no evaluado para cada criterio."""
     failed = {f.criterio for f in veredicto.fallos}
+    evaluated = veredicto.juez_llamado or veredicto.c4_c5_en_codigo
     return {
         c: "falla"
         if c in failed
         else "no evaluado"
-        if c in ("C4", "C5") and not veredicto.juez_llamado
+        if c in ("C4", "C5") and not evaluated
         else "ok"
         for c in CRITERIOS
     }
