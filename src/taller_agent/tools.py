@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from functools import cache
 from pathlib import Path
+from uuid import uuid4
 
 from langchain_core.tools import tool
 
@@ -184,7 +185,7 @@ def guardar_borrador_fn(
     folder.mkdir(parents=True, exist_ok=True)
     now = datetime.now(UTC)
     slug = re.sub(r"[^a-z0-9]+", "-", _words(presupuesto.moto.modelo)).strip("-") or "moto"
-    base = f"{now:%Y%m%d-%H%M%S-%f}_{slug}"
+    base = f"{now:%Y%m%d-%H%M%S-%f}-{uuid4().hex[:6]}_{slug}"
     draft = presupuesto.model_copy(update={"estado": Estado.PENDIENTE_REVISION})
     json_path = folder / f"{base}.json"
     md_path = folder / f"{base}.md"
