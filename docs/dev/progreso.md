@@ -7,7 +7,7 @@
 | 2 RAG y herramientas | hecho | `rag.py`, `tools.py`, `schemas.py`, `models.py`. 127 fragmentos indexados, 25 tests sin LLM |
 | 3 Bucle del agente | bloqueado | Codigo y tests con modelo falso hechos (`agent.py`, `pipeline.py`, `tracing.py`, `prompts/v1.md`). Topes de gasto hechos (`limits.py`). La clave de OpenRouter esta agotada: falta una clave con saldo. Falta comprobar con LLM real y ver las trazas en Langfuse: necesita las claves en `.env` |
 | 4 Verificacion | bloqueado | Codigo y tests sin red hechos (`verifier.py`, `run_verified` en `pipeline.py`). Falta el caso documentado con traza real, que necesita clave de OpenRouter con saldo y las de Langfuse; el juez real tampoco esta probado |
-| 5 Interfaz Gradio | pendiente | |
+| 5 Interfaz Gradio | codigo hecho | `app/app.py` y `drafts.py`, 143 tests sin red. Arranca (`uv run app/app.py`, puerto 7860). Falta probar el flujo completo en navegador con LLM real |
 | 6 Bucle de mejora | pendiente | |
 | 7 Memoria | pendiente | |
 | 8 Pulido y entrega | pendiente | |
