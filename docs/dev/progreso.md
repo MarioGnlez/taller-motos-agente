@@ -14,3 +14,7 @@
 
 ## Bloqueado por Mario
 - Claves de OpenRouter y Langfuse en `.env`.
+
+## Pendiente pedido por Mario (2026-12-14)
+- **Bloqueo de temas ajenos:** el agente no responde nada que no tenga que ver con motos del taller. Una pregunta fuera de tema (cultura general, codigo, otros vehiculos, etc.) recibe una negativa breve y no llama a ninguna herramienta ni al LLM mas de lo imprescindible. Debe cubrirse en el prompt, en una comprobacion previa barata en `pipeline.py` y en los criterios C5 y el conjunto de evals (casos trampa fuera de tema). Aplica tambien al evaluador y a los subagentes. Fase 3 y 4.
+- **Mas herramientas deterministas:** mover al codigo las tareas mecanicas para gastar menos tokens y que salgan siempre bien. Candidatas: normalizar el modelo y extraer el kilometraje del texto, elegir el intervalo de mantenimiento segun los km, resolver una operacion al nombre de `tiempos.csv`, montar las lineas del presupuesto a partir de operaciones y piezas, comprobar stock y alternativas compatibles, y validar el presupuesto (C1-C3 y C6) antes de guardarlo. Fase 3 y 4, medir el ahorro en la fase 6.
