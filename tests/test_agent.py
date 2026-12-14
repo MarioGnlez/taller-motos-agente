@@ -62,7 +62,9 @@ def test_build_agent_registers_tools():
 
 def test_run_request_returns_valid_budget(monkeypatch, no_keys):
     monkeypatch.setattr(agent, "build_chat_model", lambda: _fake_model(_final_answer()))
-    result = pipeline.run_request("MT-07 de 2021 con 19800 km, me toca revision")
+    result = pipeline.run_request(
+        "MT-07 de 2021 con 19800 km, me toca revision", check_balance=False
+    )
     assert isinstance(result.presupuesto, Presupuesto)
     assert result.presupuesto.tipo_peticion is TipoPeticion.MANTENIMIENTO
     assert result.presupuesto.estado is Estado.PENDIENTE_REVISION
@@ -79,7 +81,7 @@ def test_feedback_is_appended_to_user_message():
 
 def test_missing_keys_raise_clear_error(monkeypatch, no_keys):
     with pytest.raises(agent.ConfigError, match="OPENROUTER_API_KEY"):
-        pipeline.run_request("hola")
+        pipeline.run_request("hola", check_balance=False)
 
 
 def test_missing_model_raises_clear_error(monkeypatch, no_keys):

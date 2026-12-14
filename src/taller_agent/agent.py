@@ -15,7 +15,6 @@ logger = logging.getLogger(__name__)
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
 PROMPTS_DIR = Path(__file__).parent / "prompts"
-REQUEST_TIMEOUT_S = 90
 
 
 class ConfigError(RuntimeError):
@@ -40,7 +39,8 @@ def build_chat_model() -> ChatOpenAI:
         model=settings.openrouter_model,
         api_key=settings.openrouter_api_key,
         base_url=OPENROUTER_URL,
-        timeout=REQUEST_TIMEOUT_S,
+        max_tokens=settings.max_output_tokens,
+        timeout=settings.request_timeout_s,
         max_retries=1,
     )
 

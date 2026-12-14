@@ -26,6 +26,14 @@ class Settings(BaseSettings):
     langfuse_public_key: str = ""
     langfuse_secret_key: str = ""
     langfuse_host: str = ""
+    # Topes de una ejecucion (ver limits.py y docs/dev/como-ejecutar.md).
+    max_steps: int = 30
+    max_llm_calls: int = 15
+    max_run_seconds: float = 120
+    max_tokens_per_run: int = 120_000
+    max_output_tokens: int = 2500
+    min_remaining_usd: float = 0.30
+    request_timeout_s: float = 60
 
 
 def get_settings() -> Settings:
