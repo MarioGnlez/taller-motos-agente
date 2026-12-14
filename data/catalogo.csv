@@ -1,0 +1,79 @@
+ref,descripcion,categoria,modelos_compatibles,precio_sin_iva,stock
+ACE-MOT-001,Aceite motor 10W-40 sintetico 1 L,aceite,Yamaha MT-07|Yamaha TMAX 560|Kawasaki Z650|Suzuki V-Strom 650,9.80,24
+ACE-MOT-002,Aceite motor 10W-40 semisintetico 1 L,aceite,Honda CB500F|Honda PCX 125|KTM 390 Duke,7.90,18
+ACE-MOT-003,Aceite motor 5W-40 sintetico 1 L para bloque boxer,aceite,BMW R 1250 GS,12.50,0
+ACE-MOT-004,Aceite motor 10W-40 sintetico 4 L,aceite,Yamaha MT-07|Yamaha TMAX 560|Kawasaki Z650|Suzuki V-Strom 650,32.90,5
+ACE-TRF-001,Aceite de transmision final 80W-90 250 ml,aceite,BMW R 1250 GS,14.20,4
+ACE-HOR-001,Aceite de horquilla 10W 500 ml,aceite,Yamaha MT-07|Honda CB500F|Kawasaki Z650|Suzuki V-Strom 650|BMW R 1250 GS,11.40,12
+FIL-ACE-001,Filtro de aceite para MT-07 y TMAX 560,filtros,Yamaha MT-07|Yamaha TMAX 560,6.50,20
+FIL-ACE-002,Filtro de aceite para Z650 y V-Strom 650,filtros,Kawasaki Z650|Suzuki V-Strom 650,5.90,15
+FIL-ACE-003,Filtro de aceite para CB500F PCX 125 y KTM 390 Duke,filtros,Honda CB500F|Honda PCX 125|KTM 390 Duke,5.40,10
+FIL-ACE-004,Filtro de aceite para R 1250 GS,filtros,BMW R 1250 GS,18.90,0
+FIL-AIR-001,Filtro de aire para MT-07,filtros,Yamaha MT-07,19.50,4
+FIL-AIR-002,Filtro de aire para TMAX 560,filtros,Yamaha TMAX 560,34.00,0
+FIL-AIR-003,Filtro de aire para CB500F,filtros,Honda CB500F,21.80,3
+FIL-AIR-004,Filtro de aire para PCX 125,filtros,Honda PCX 125,13.90,7
+FIL-AIR-005,Filtro de aire para Z650,filtros,Kawasaki Z650,22.30,5
+FIL-AIR-006,Filtro de aire para R 1250 GS,filtros,BMW R 1250 GS,29.90,2
+FIL-AIR-007,Filtro de aire para V-Strom 650,filtros,Suzuki V-Strom 650,24.60,0
+FRE-PAS-001,Pastillas delanteras sinterizadas,frenos,Yamaha MT-07|Honda CB500F|Kawasaki Z650|Suzuki V-Strom 650|KTM 390 Duke,24.90,14
+FRE-PAS-002,Pastillas delanteras organicas para TMAX 560,frenos,Yamaha TMAX 560,29.50,4
+FRE-PAS-003,Pastillas delanteras para R 1250 GS,frenos,BMW R 1250 GS,46.00,0
+FRE-PAS-004,Pastillas delanteras para PCX 125,frenos,Honda PCX 125,21.00,5
+FRE-PAS-005,Pastillas traseras para MT-07 y CB500F,frenos,Yamaha MT-07|Honda CB500F,19.80,6
+FRE-PAS-006,Pastillas traseras para Z650 y V-Strom 650,frenos,Kawasaki Z650|Suzuki V-Strom 650,19.20,0
+FRE-PAS-007,Pastillas traseras para R 1250 GS,frenos,BMW R 1250 GS,38.70,2
+FRE-PAS-008,Pastillas traseras para TMAX 560,frenos,Yamaha TMAX 560,26.40,3
+FRE-PAS-009,Pastillas traseras para PCX 125,frenos,Honda PCX 125,16.80,0
+FRE-DIS-001,Disco delantero para MT-07,frenos,Yamaha MT-07,84.00,2
+FRE-DIS-002,Disco delantero para Z650,frenos,Kawasaki Z650,92.50,1
+FRE-DIS-003,Disco delantero para CB500F,frenos,Honda CB500F,78.30,0
+FRE-DIS-004,Disco delantero para R 1250 GS,frenos,BMW R 1250 GS,149.00,1
+FRE-DIS-005,Disco trasero para TMAX 560,frenos,Yamaha TMAX 560,74.00,2
+FRE-DIS-006,Disco delantero para V-Strom 650,frenos,Suzuki V-Strom 650,96.00,2
+FRE-LIQ-001,Liquido de frenos DOT 4 500 ml,frenos,todos,8.90,30
+TRA-KIT-001,Kit de cadena para MT-07 cadena pinon y corona,transmision,Yamaha MT-07,118.00,3
+TRA-KIT-002,Kit de cadena para CB500F,transmision,Honda CB500F,124.00,2
+TRA-KIT-003,Kit de cadena para Z650,transmision,Kawasaki Z650,129.00,0
+TRA-KIT-004,Kit de cadena para V-Strom 650,transmision,Suzuki V-Strom 650,135.00,1
+TRA-COR-001,Correa de transmision para TMAX 560,transmision,Yamaha TMAX 560,189.00,1
+TRA-COR-002,Correa de transmision para PCX 125,transmision,Honda PCX 125,64.50,3
+TRA-ROD-001,Juego de rodillos del variador para PCX 125,transmision,Honda PCX 125,27.90,4
+TRA-ROD-002,Juego de rodillos del variador para TMAX 560,transmision,Yamaha TMAX 560,39.50,0
+ENC-BUJ-001,Bujia para MT-07 y Z650,encendido,Yamaha MT-07|Kawasaki Z650,6.90,20
+ENC-BUJ-002,Bujia para CB500F y V-Strom 650,encendido,Honda CB500F|Suzuki V-Strom 650,7.40,14
+ENC-BUJ-003,Bujia para KTM 390 Duke y PCX 125,encendido,KTM 390 Duke|Honda PCX 125,6.20,9
+ENC-BUJ-004,Bujia para TMAX 560,encendido,Yamaha TMAX 560,9.80,0
+ENC-BUJ-005,Bujia de iridio para R 1250 GS,encendido,BMW R 1250 GS,17.90,2
+ENC-BOB-001,Bobina de encendido para MT-07,encendido,Yamaha MT-07,64.00,1
+NEU-DEL-001,Neumatico delantero 120/70 ZR17 para MT-07,neumaticos,Yamaha MT-07,118.00,4
+NEU-TRA-001,Neumatico trasero 180/55 ZR17 para MT-07,neumaticos,Yamaha MT-07,142.00,3
+NEU-DEL-002,Neumatico delantero 120/70 ZR17 para CB500F,neumaticos,Honda CB500F,105.00,2
+NEU-TRA-002,Neumatico trasero 180/55 ZR17 para CB500F,neumaticos,Honda CB500F,129.00,0
+NEU-DEL-003,Neumatico delantero 120/70 ZR17 para Z650,neumaticos,Kawasaki Z650,112.00,2
+NEU-TRA-003,Neumatico trasero 160/60 ZR17 para Z650,neumaticos,Kawasaki Z650,135.00,1
+NEU-DEL-004,Neumatico delantero 90/90-14 para PCX 125,neumaticos,Honda PCX 125,54.00,4
+NEU-TRA-004,Neumatico trasero 100/80-14 para PCX 125,neumaticos,Honda PCX 125,62.00,3
+NEU-DEL-005,Neumatico delantero 120/70 ZR19 para R 1250 GS,neumaticos,BMW R 1250 GS,189.00,0
+NEU-TRA-005,Neumatico trasero 170/60 ZR17 para R 1250 GS,neumaticos,BMW R 1250 GS,209.00,0
+NEU-DEL-006,Neumatico delantero 110/80 R19 para V-Strom 650,neumaticos,Suzuki V-Strom 650,124.00,1
+NEU-TRA-006,Neumatico trasero 150/70 R17 para V-Strom 650,neumaticos,Suzuki V-Strom 650,132.00,2
+NEU-DEL-007,Neumatico delantero 120/70 R15 para TMAX 560,neumaticos,Yamaha TMAX 560,139.00,1
+NEU-TRA-007,Neumatico trasero 160/60 R15 para TMAX 560,neumaticos,Yamaha TMAX 560,158.00,0
+ELE-BAT-001,Bateria 12 V 8 Ah para MT-07 y Z650,electrico,Yamaha MT-07|Kawasaki Z650,62.00,6
+ELE-BAT-002,Bateria 12 V 10 Ah para CB500F y V-Strom 650,electrico,Honda CB500F|Suzuki V-Strom 650,74.00,4
+ELE-BAT-003,Bateria 12 V 7 Ah para PCX 125,electrico,Honda PCX 125,48.00,5
+ELE-BAT-004,Bateria 12 V 18 Ah para TMAX 560,electrico,Yamaha TMAX 560,109.00,0
+ELE-BAT-005,Bateria 12 V 12 Ah para R 1250 GS,electrico,BMW R 1250 GS,95.00,0
+ELE-LAM-001,Lampara H4 12 V 60/55 W,electrico,Yamaha MT-07|Kawasaki Z650|Suzuki V-Strom 650,8.90,12
+ELE-LAM-002,Lampara LED de faro para R 1250 GS,electrico,BMW R 1250 GS,84.00,0
+REF-LIQ-001,Liquido refrigerante premezclado 1 L,refrigeracion,todos,6.40,40
+REF-TAP-001,Tapon de radiador para MT-07,refrigeracion,Yamaha MT-07,9.90,0
+REF-TAP-002,Tapon de radiador para Z650,refrigeracion,Kawasaki Z650,11.20,2
+REF-TER-001,Termostato para CB500F,refrigeracion,Honda CB500F,35.00,1
+CON-LIM-001,Limpiador de cadena 500 ml,consumibles,todos,7.50,22
+CON-GRA-001,Grasa para cadena en spray 400 ml,consumibles,Yamaha MT-07|Honda CB500F|Kawasaki Z650|Suzuki V-Strom 650,9.20,16
+CON-JUN-001,Junta de tapon de carter para MT-07 CB500F Z650 y V-Strom 650,consumibles,Yamaha MT-07|Honda CB500F|Kawasaki Z650|Suzuki V-Strom 650,1.20,60
+CON-JUN-002,Junta de tapon de carter para TMAX 560,consumibles,Yamaha TMAX 560,1.10,30
+CON-TAP-001,Tapon de carter magnetico para R 1250 GS,consumibles,BMW R 1250 GS,16.50,0
+CON-LUB-002,Lubricante para cables de embrague MT-07 y Z650,consumibles,Yamaha MT-07|Kawasaki Z650,6.90,0

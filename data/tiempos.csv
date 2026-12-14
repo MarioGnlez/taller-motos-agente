@@ -1,0 +1,41 @@
+operacion,modelo,horas
+revision general de 1000 km,generico,0.75
+cambio de aceite y filtro,generico,0.5
+ajuste y engrase de cadena,generico,0.25
+revision de frenos,generico,0.5
+cambio de pastillas delanteras,generico,0.5
+cambio de pastillas traseras,generico,0.4
+cambio de liquido de frenos,generico,0.5
+cambio de liquido refrigerante,generico,0.75
+cambio de bujias,generico,0.4
+cambio de filtro de aire,generico,0.3
+cambio de kit de cadena,generico,1.5
+cambio de correa de transmision,generico,1.5
+cambio de rodillos del variador,generico,0.75
+revision de valvulas,generico,1.5
+sincronizacion de cuerpos de mariposa,generico,0.75
+diagnostico de ralenti,generico,0.5
+revision de bateria,generico,0.25
+revision de neumaticos,generico,0.25
+revision de suspension,generico,0.5
+cambio de liquido de horquilla,generico,1.0
+cambio de aceite de transmision final,generico,0.5
+revision de sistema de carga,generico,0.5
+diagnostico de arranque,generico,0.75
+diagnostico de vibraciones,generico,0.75
+diagnostico de perdida de potencia,generico,1.0
+diagnostico de ruido de transmision,generico,0.75
+cambio de aceite y filtro,BMW R 1250 GS,0.9
+cambio de aceite y filtro,Yamaha TMAX 560,0.75
+cambio de pastillas delanteras,BMW R 1250 GS,0.75
+cambio de bujias,BMW R 1250 GS,0.7
+cambio de filtro de aire,Yamaha TMAX 560,0.6
+cambio de filtro de aire,Honda PCX 125,0.4
+cambio de kit de cadena,Yamaha MT-07,1.25
+cambio de correa de transmision,Yamaha TMAX 560,2.0
+cambio de correa de transmision,Honda PCX 125,1.25
+cambio de rodillos del variador,Yamaha TMAX 560,1.0
+cambio de rodillos del variador,Honda PCX 125,0.5
+revision de valvulas,BMW R 1250 GS,2.5
+cambio de liquido de horquilla,BMW R 1250 GS,1.25
+revision general de 1000 km,KTM 390 Duke,0.6

@@ -18,4 +18,4 @@ Ver [docs/dev/como-ejecutar.md](docs/dev/como-ejecutar.md). Resumen: `uv sync`, 
 - Al terminar cada fase se actualizan este fichero y `docs/dev/`.
 
 ## Estado actual
-Fase 0 (andamiaje) en curso. Siguiente: fase 1 (datos). Ver [docs/dev/progreso.md](docs/dev/progreso.md).
+Fases 0 y 1 hechas (andamiaje y datos). Siguiente: fase 2 (RAG y herramientas). Ver [docs/dev/progreso.md](docs/dev/progreso.md).
