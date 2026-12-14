@@ -69,6 +69,19 @@ def _times() -> tuple[tuple[str, str, Decimal], ...]:
         )
 
 
+@cache
+def _catalog_index() -> dict[str, Pieza]:
+    return {p.ref: p for p in _catalog()}
+
+
+def pieza_por_ref(ref: str) -> Pieza | None:
+    return _catalog_index().get(ref)
+
+
+def es_compatible(pieza: Pieza, modelo: str) -> bool:
+    return modelo in pieza.modelos_compatibles or pieza.modelos_compatibles == ["todos"]
+
+
 def buscar_manual_fn(consulta: str, modelo: str | None = None) -> ResultadoManual:
     canonical = None
     if modelo:
@@ -90,11 +103,7 @@ def consultar_catalogo_fn(
     canonical = resolve_model(modelo)
     if canonical is None:
         return ResultadoCatalogo(modelo=None, piezas=[], mensaje=_UNKNOWN_MODEL.format(name=modelo))
-    pieces = [
-        p
-        for p in _catalog()
-        if canonical in p.modelos_compatibles or p.modelos_compatibles == ["todos"]
-    ]
+    pieces = [p for p in _catalog() if es_compatible(p, canonical)]
     if categoria:
         pieces = [p for p in pieces if _words(p.categoria) == _words(categoria)]
     if texto:
