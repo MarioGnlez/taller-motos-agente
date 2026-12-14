@@ -116,6 +116,22 @@ def _query_km(query: str) -> int | None:
     return int(re.sub(r"[. ]", "", match.group(1))) if match else None
 
 
+@lru_cache(maxsize=1)
+def _manual_chunks() -> tuple[Chunk, ...]:
+    return tuple(load_chunks())
+
+
+def interval_chunk(model: str, km: int) -> Chunk | None:
+    """Fragmento del manual del modelo cuyo intervalo de mantenimiento contiene `km`."""
+    for chunk in _manual_chunks():
+        if chunk.model != model or not chunk.section.startswith("Mantenimiento por kilometraje >"):
+            continue
+        meta = _metadata(chunk)
+        if "km_min" in meta and meta["km_min"] <= km <= meta["km_max"]:
+            return chunk
+    return None
+
+
 def build_index(data_dir: Path = DATA_DIR, persist_dir: Path = CHROMA_DIR) -> int:
     """Reconstruye el indice desde cero y devuelve el numero de fragmentos."""
     chunks = load_chunks(data_dir)

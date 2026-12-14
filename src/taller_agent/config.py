@@ -31,9 +31,15 @@ class Settings(BaseSettings):
     max_llm_calls: int = 15
     max_run_seconds: float = 120
     max_tokens_per_run: int = 120_000
+    # Tope compartido por agente, juez y reintentos de una misma peticion.
+    max_tokens_per_request: int = 250_000
     max_output_tokens: int = 2500
     min_remaining_usd: float = 0.30
     request_timeout_s: float = 60
+    # Evaluacion por lotes (evals/run_eval.py). El precio es una mezcla conservadora de
+    # entrada y salida por millon de tokens; ajustalo al modelo real.
+    eval_price_per_mtok_usd: float = 3.0
+    eval_max_usd: float = 2.0
 
 
 def get_settings() -> Settings:

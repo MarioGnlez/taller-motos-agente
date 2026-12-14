@@ -60,6 +60,13 @@ def trace_attributes(
     return propagate_attributes(version=version, tags=tags, metadata=metadata)
 
 
+def case_attributes(caso_id: str) -> AbstractContextManager:
+    """Contexto que etiqueta con el id del caso de evaluacion las trazas creadas dentro."""
+    if get_langfuse() is None:
+        return nullcontext()
+    return propagate_attributes(tags=[f"caso:{caso_id}"], metadata={"caso": caso_id})
+
+
 def score(
     trace_id: str | None,
     name: str,

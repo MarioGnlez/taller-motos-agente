@@ -17,11 +17,16 @@ from taller_agent.config import DATA_DIR, DRAFTS_DIR, LABOR_RATE_EUR, VAT_RATE
 from taller_agent.models import CANONICAL, resolve_model
 from taller_agent.schemas import (
     BorradorGuardado,
+    DatosPeticion,
     Estado,
     FragmentoManual,
+    IntervaloMantenimiento,
     LineaPresupuesto,
     Pieza,
+    PiezaPedida,
     Presupuesto,
+    ResultadoAlternativas,
+    ResultadoArmado,
     ResultadoCatalogo,
     ResultadoManual,
     ResultadoTiempo,
@@ -31,6 +36,9 @@ from taller_agent.schemas import (
 logger = logging.getLogger(__name__)
 
 _CENT = Decimal("0.01")
+_BRANDS = {name.partition(" ")[0].lower(): name.partition(" ")[0] for name in CANONICAL}
+_KM = re.compile(r"(?:(\d+)\s*mil|(\d{1,3}(?:\.\d{3})+|\d+))\s*(?:km|kms|kilometros)\b")
+_YEAR = re.compile(r"\b(19[5-9]\d|20[0-3]\d)\b")
 _UNKNOWN_MODEL = "Modelo no reconocido: {name!r}. Modelos disponibles: " + ", ".join(CANONICAL)
 
 
@@ -69,6 +77,19 @@ def _times() -> tuple[tuple[str, str, Decimal], ...]:
         )
 
 
+@cache
+def _catalog_index() -> dict[str, Pieza]:
+    return {p.ref: p for p in _catalog()}
+
+
+def pieza_por_ref(ref: str) -> Pieza | None:
+    return _catalog_index().get(ref)
+
+
+def es_compatible(pieza: Pieza, modelo: str) -> bool:
+    return modelo in pieza.modelos_compatibles or pieza.modelos_compatibles == ["todos"]
+
+
 def buscar_manual_fn(consulta: str, modelo: str | None = None) -> ResultadoManual:
     canonical = None
     if modelo:
@@ -90,11 +111,7 @@ def consultar_catalogo_fn(
     canonical = resolve_model(modelo)
     if canonical is None:
         return ResultadoCatalogo(modelo=None, piezas=[], mensaje=_UNKNOWN_MODEL.format(name=modelo))
-    pieces = [
-        p
-        for p in _catalog()
-        if canonical in p.modelos_compatibles or p.modelos_compatibles == ["todos"]
-    ]
+    pieces = [p for p in _catalog() if es_compatible(p, canonical)]
     if categoria:
         pieces = [p for p in pieces if _words(p.categoria) == _words(categoria)]
     if texto:
@@ -139,6 +156,143 @@ def calcular_total_fn(lineas: list[LineaPresupuesto]) -> Totales:
     subtotal = sum((importe_linea(linea) for linea in lineas), Decimal("0"))
     iva = _money(subtotal * VAT_RATE)
     return Totales(subtotal=subtotal, iva=iva, total=subtotal + iva)
+
+
+def extraer_datos_peticion_fn(texto: str) -> DatosPeticion:
+    plain = _words(texto)
+    canonical = resolve_model(texto)
+    brand = canonical.partition(" ")[0] if canonical else None
+    if brand is None:
+        brand = next((b for key, b in _BRANDS.items() if re.search(rf"\b{key}\b", plain)), None)
+    km = None
+    match = _KM.search(plain)
+    if match:
+        thousands, digits = match.groups()
+        km = int(thousands) * 1000 if thousands else int(digits.replace(".", ""))
+        plain = plain[: match.start()] + " " + plain[match.end() :]
+    year = _YEAR.search(plain)
+    return DatosPeticion(
+        marca=brand,
+        modelo=canonical.partition(" ")[2] if canonical else None,
+        modelo_canonico=canonical,
+        anio=int(year.group(1)) if year else None,
+        km=km,
+    )
+
+
+def _parse_interval(text: str) -> tuple[list[str], list[str], list[str]]:
+    sections: dict[str, list[str]] = {"ops": [], "no": [], "notas": []}
+    current = "notas"
+    for line in text.splitlines():
+        line = line.strip()
+        if line == "Operaciones:":
+            current = "ops"
+        elif line == "No hace falta:":
+            current = "no"
+        elif line.startswith("- "):
+            sections[current].append(line[2:])
+        elif line and not line.startswith("Aplica"):
+            sections["notas"].append(line)
+    return sections["ops"], sections["no"], sections["notas"]
+
+
+def intervalo_mantenimiento_fn(modelo: str, km: int) -> IntervaloMantenimiento:
+    canonical = resolve_model(modelo)
+    if canonical is None:
+        return IntervaloMantenimiento(
+            modelo=modelo, km=km, intervalo=None, mensaje=_UNKNOWN_MODEL.format(name=modelo)
+        )
+    chunk = rag.interval_chunk(canonical, km)
+    if chunk is None:
+        return IntervaloMantenimiento(
+            modelo=canonical,
+            km=km,
+            intervalo=None,
+            mensaje=f"Ningun intervalo del manual cubre {km} km: revision presencial.",
+        )
+    operaciones, no_necesarias, notas = _parse_interval(chunk.text)
+    return IntervaloMantenimiento(
+        modelo=canonical,
+        km=km,
+        intervalo=chunk.section.rpartition(" > ")[2],
+        operaciones=operaciones,
+        no_necesarias=no_necesarias,
+        notas=notas,
+        fuente=f"{chunk.source}#{chunk.section}",
+    )
+
+
+def alternativas_pieza_fn(ref: str, modelo: str) -> ResultadoAlternativas:
+    canonical = resolve_model(modelo)
+    original = pieza_por_ref(ref)
+    if canonical is None or original is None:
+        return ResultadoAlternativas(
+            ref=ref,
+            modelo=canonical,
+            alternativas=[],
+            mensaje=_UNKNOWN_MODEL.format(name=modelo) if canonical is None else "Ref inexistente.",
+        )
+    # La familia de la ref no basta: FRE-PAS mezcla pastillas delanteras y traseras.
+    family = ref.rpartition("-")[0]
+    kind = _words(original.descripcion).split()[:2]
+    found = [
+        p
+        for p in _catalog()
+        if p.ref != ref
+        and p.ref.startswith(family + "-")
+        and p.stock > 0
+        and _words(p.descripcion).split()[:2] == kind
+        and es_compatible(p, canonical)
+    ]
+    message = "" if found else f"No hay alternativas con stock de {ref} para {canonical}."
+    return ResultadoAlternativas(ref=ref, modelo=canonical, alternativas=found, mensaje=message)
+
+
+def armar_presupuesto_fn(
+    modelo: str, operaciones: list[str], piezas: list[PiezaPedida]
+) -> ResultadoArmado:
+    canonical = resolve_model(modelo)
+    if canonical is None:
+        return ResultadoArmado(
+            modelo=None,
+            lineas=[],
+            totales=calcular_total_fn([]),
+            observaciones=[_UNKNOWN_MODEL.format(name=modelo)],
+        )
+    lines: list[LineaPresupuesto] = []
+    notes: list[str] = []
+    for operation in operaciones:
+        time = consultar_tiempos_fn(operation, canonical)
+        if time.horas is None:
+            notes.append(
+                f"Operacion {operation!r} no incluida en tiempos.csv: se presupuesta tras revision."
+            )
+        else:
+            lines.append(LineaPresupuesto(descripcion=time.operacion, horas=time.horas))
+    for wanted in piezas:
+        part = pieza_por_ref(wanted.ref)
+        if part is None or not es_compatible(part, canonical):
+            reason = "no existe" if part is None else f"no es compatible con {canonical}"
+            notes.append(f"La referencia {wanted.ref} {reason}: no se incluye.")
+            continue
+        lines.append(
+            LineaPresupuesto(
+                descripcion=part.descripcion,
+                ref=part.ref,
+                cantidad=wanted.cantidad,
+                precio_unitario=part.precio_sin_iva,
+            )
+        )
+        if part.stock < wanted.cantidad:
+            alts = [a.ref for a in alternativas_pieza_fn(part.ref, canonical).alternativas]
+            suggestion = f" Alternativas con stock: {', '.join(alts)}." if alts else ""
+            notes.append(
+                f"Aviso de stock: {part.ref} ({part.descripcion}) tiene stock {part.stock} y se "
+                f"piden {wanted.cantidad}.{suggestion}"
+            )
+    return ResultadoArmado(
+        modelo=canonical, lineas=lines, totales=calcular_total_fn(lines), observaciones=notes
+    )
 
 
 def _render_markdown(p: Presupuesto) -> str:
@@ -196,11 +350,55 @@ def guardar_borrador_fn(
 
 
 @tool
+def extraer_datos_peticion(texto: str) -> dict:
+    """Extrae marca, modelo, anio y kilometraje del texto libre del cliente. Usala primero.
+
+    Lo que no aparece en el texto se devuelve como null: no lo inventes, anotalo en
+    observaciones. modelo_canonico es el nombre que aceptan el resto de herramientas.
+    """
+    return extraer_datos_peticion_fn(texto).model_dump(mode="json")
+
+
+@tool
+def intervalo_mantenimiento(modelo: str, km: int) -> dict:
+    """Devuelve el intervalo de mantenimiento del manual que corresponde a esos km.
+
+    Da las operaciones a hacer (nombres exactos de tiempos.csv), las que no hacen falta, las
+    notas y la fuente para `fuentes`. Para una revision o mantenimiento por kilometraje usala
+    en lugar de buscar_manual: es exacta y no necesita busqueda semantica.
+    """
+    return intervalo_mantenimiento_fn(modelo, km).model_dump(mode="json")
+
+
+@tool
+def buscar_alternativas(ref: str, modelo: str) -> dict:
+    """Lista piezas de la misma familia que `ref`, compatibles con el modelo y con stock.
+
+    Usala solo si una pieza no tiene stock y necesitas ofrecer otra; armar_presupuesto ya
+    sugiere alternativas en sus observaciones.
+    """
+    return alternativas_pieza_fn(ref, modelo).model_dump(mode="json")
+
+
+@tool
+def armar_presupuesto(modelo: str, operaciones: list[str], piezas: list[PiezaPedida]) -> dict:
+    """Construye las lineas del presupuesto con precios del catalogo y horas de tiempos.csv.
+
+    operaciones: nombres de operacion (por ejemplo los de intervalo_mantenimiento).
+    piezas: referencias del catalogo con su cantidad. Devuelve las lineas, los totales y las
+    observaciones (operaciones sin tiempo, referencias invalidas, avisos de stock). Copia las
+    lineas, los totales y las observaciones tal cual: no escribas precios ni horas a mano y no
+    hace falta llamar a consultar_tiempos ni a calcular_total.
+    """
+    return armar_presupuesto_fn(modelo, operaciones, piezas).model_dump(mode="json")
+
+
+@tool
 def buscar_manual(consulta: str, modelo: str | None = None) -> dict:
     """Busca en el manual del taller y en las politicas los fragmentos mas relevantes.
 
-    Usala para saber que operaciones tocan a un kilometraje, que revisar ante un sintoma
-    o que dicen las politicas (garantia, descuentos, trabajos que no se hacen).
+    Usala para saber que revisar ante un sintoma o que dicen las politicas. Para operaciones
+    por kilometraje usa intervalo_mantenimiento (garantia, descuentos, trabajos que no se hacen).
     consulta: texto libre, por ejemplo "revision 20000 km" o "frenos que chirrian".
     modelo: modelo de moto (opcional, admite "mt07" o "Yamaha MT-07"). Si se indica,
     se devuelven tambien los fragmentos generales.
@@ -217,6 +415,8 @@ def consultar_catalogo(modelo: str, categoria: str | None = None, texto: str | N
     electrico, refrigeracion, consumibles).
     texto: opcional, palabras que debe contener la descripcion o la referencia.
     Las piezas con stock 0 existen pero no estan disponibles: avisa de ello en el presupuesto.
+    Usala solo para elegir referencias (por sintoma o pedido de pieza); el precio lo pone
+    armar_presupuesto.
     """
     return consultar_catalogo_fn(modelo, categoria, texto).model_dump(mode="json")
 
@@ -228,6 +428,7 @@ def consultar_tiempos(operacion: str, modelo: str) -> dict:
     Usa el tiempo especifico del modelo si existe y, si no, el generico. Si la operacion
     no esta en la tabla, horas es null y hay que marcar el presupuesto para revision.
     operacion: nombre de la operacion, por ejemplo "cambio de pastillas delanteras".
+    Solo para consultas sueltas: armar_presupuesto ya aplica estas horas a sus lineas.
     """
     return consultar_tiempos_fn(operacion, modelo).model_dump(mode="json")
 
@@ -235,6 +436,8 @@ def consultar_tiempos(operacion: str, modelo: str) -> dict:
 @tool
 def calcular_total(lineas: list[LineaPresupuesto]) -> dict:
     """Calcula subtotal, IVA y total de un presupuesto. Nunca hagas las cuentas tu mismo.
+
+    Solo si cambias las lineas que devolvio armar_presupuesto, que ya trae los totales.
 
     Cada linea es una pieza (cantidad y precio_unitario sin IVA) o una operacion
     (horas de mano de obra; se multiplican por la tarifa del taller).
@@ -251,4 +454,14 @@ def guardar_borrador(presupuesto: Presupuesto) -> dict:
     return guardar_borrador_fn(presupuesto).model_dump(mode="json")
 
 
-TOOLS = [buscar_manual, consultar_catalogo, consultar_tiempos, calcular_total, guardar_borrador]
+TOOLS = [
+    extraer_datos_peticion,
+    intervalo_mantenimiento,
+    buscar_manual,
+    consultar_catalogo,
+    consultar_tiempos,
+    buscar_alternativas,
+    armar_presupuesto,
+    calcular_total,
+    guardar_borrador,
+]

@@ -52,6 +52,10 @@ def test_build_agent_registers_tools():
     graph = agent.build_agent("v1", model=_fake_model(_final_answer()))
     assert graph is not None
     assert {t.name for t in TOOLS} == {
+        "extraer_datos_peticion",
+        "intervalo_mantenimiento",
+        "buscar_alternativas",
+        "armar_presupuesto",
         "buscar_manual",
         "consultar_catalogo",
         "consultar_tiempos",
@@ -77,6 +81,19 @@ def test_feedback_is_appended_to_user_message():
     message = pipeline._user_message("peticion", ["C3: el total no cuadra"])
     assert message.startswith("peticion") and "C3: el total no cuadra" in message
     assert pipeline._user_message("peticion", None) == "peticion"
+
+
+def test_previous_draft_is_included_with_feedback():
+    previous = Presupuesto.model_validate(_final_answer().tool_calls[0]["args"])
+    message = pipeline._user_message("peticion", ["C1: precio"], previous)
+    assert "Borrador anterior" in message and "MT-07" in message
+
+
+def test_chat_model_accepts_judge_name_and_token_cap(monkeypatch):
+    settings = Settings(_env_file=None, openrouter_api_key="x", openrouter_model="agente")
+    monkeypatch.setattr(agent, "get_settings", lambda: settings)
+    model = agent.build_chat_model("juez", max_tokens=600)
+    assert model.model_name == "juez" and model.max_tokens == 600
 
 
 def test_missing_keys_raise_clear_error(monkeypatch, no_keys):

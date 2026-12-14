@@ -18,4 +18,4 @@ Ver [docs/dev/como-ejecutar.md](docs/dev/como-ejecutar.md). Resumen: `uv sync`, 
 - Al terminar cada fase se actualizan este fichero y `docs/dev/`.
 
 ## Estado actual
-Fases 0, 1 y 2 hechas (andamiaje, datos, RAG y herramientas). Fase 3 con el codigo hecho pero sin validar con LLM real (faltan las claves de OpenRouter y Langfuse en `.env`). Siguiente: parte determinista de la fase 4 y fase 5 con mocks. Ver [docs/dev/progreso.md](docs/dev/progreso.md).
+Fases 0, 1 y 2 hechas (andamiaje, datos, RAG y herramientas). Fase 3 con el codigo hecho pero sin validar con LLM real (faltan las claves de OpenRouter y Langfuse en `.env`). Fase 4 con el codigo hecho (`verifier.py`, `run_verified`) y probada con juez y agente falsos; falta el caso con traza real. Peticiones de Mario hechas: filtro de alcance previo (`scope.py`) y herramientas deterministas nuevas (`tools.py`), sin probar con LLM real. Fase 5 (interfaz Gradio, `app/app.py`) con el codigo hecho y probada solo con mocks. Siguiente: fase 6 (conjunto de evals y analisis de trazas); lo que requiere LLM real espera una clave de OpenRouter con saldo. Ver [docs/dev/progreso.md](docs/dev/progreso.md).

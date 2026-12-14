@@ -28,18 +28,19 @@ def load_prompt(version: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def build_chat_model() -> ChatOpenAI:
-    """Modelo de OpenRouter segun OPENROUTER_API_KEY y OPENROUTER_MODEL."""
+def build_chat_model(model: str | None = None, max_tokens: int | None = None) -> ChatOpenAI:
+    """Modelo de OpenRouter segun OPENROUTER_API_KEY y OPENROUTER_MODEL (o `model`)."""
     settings = get_settings()
     if not settings.openrouter_api_key:
         raise ConfigError("Falta OPENROUTER_API_KEY en el fichero .env.")
-    if not settings.openrouter_model:
+    name = model or settings.openrouter_model
+    if not name:
         raise ConfigError("Falta OPENROUTER_MODEL en el fichero .env.")
     return ChatOpenAI(
-        model=settings.openrouter_model,
+        model=name,
         api_key=settings.openrouter_api_key,
         base_url=OPENROUTER_URL,
-        max_tokens=settings.max_output_tokens,
+        max_tokens=max_tokens or settings.max_output_tokens,
         timeout=settings.request_timeout_s,
         max_retries=1,
     )
