@@ -8,5 +8,3 @@ __pycache__/
 data/.indice/
 salidas/borradores/*
 !salidas/borradores/.gitkeep
-evals/resultados/*
-!evals/resultados/.gitkeep
