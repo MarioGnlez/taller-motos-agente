@@ -208,6 +208,15 @@ def test_cache_keeps_structured_tool_calls(tmp_path):
     assert hit.tool_calls[0]["args"] == {"a": 1} and hit.response_metadata["cache_hit"]
 
 
+def test_cache_ignores_responses_cut_by_max_tokens(tmp_path):
+    from langchain_core.outputs import ChatGeneration
+
+    cache = SQLiteCache(tmp_path / "c.sqlite")
+    cut = ChatGeneration(message=AIMessage(content=""), generation_info={"finish_reason": "length"})
+    cache.update("p", "llm", [cut])
+    assert cache.lookup("p", "llm") is None
+
+
 def test_build_chat_model_wires_endpoint_cache_and_limiter(monkeypatch, tmp_path):
     settings = Settings(
         _env_file=None,

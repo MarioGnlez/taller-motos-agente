@@ -17,7 +17,12 @@ from taller_agent import drafts, tracing, triage
 from taller_agent.agent import ConfigError
 from taller_agent.config import DRAFTS_DIR, LABOR_RATE_EUR, VAT_RATE
 from taller_agent.limits import BudgetExceeded
-from taller_agent.pipeline import AgentApiError, VerifiedResult, run_verified
+from taller_agent.pipeline import (
+    AgentApiError,
+    RespuestaIncompleta,
+    VerifiedResult,
+    run_verified,
+)
 from taller_agent.ratelimit import DailyLimitReached
 from taller_agent.schemas import Estado, LineaPresupuesto, Presupuesto, TipoPeticion
 from taller_agent.tools import separar_lineas, suma_importes
@@ -110,6 +115,11 @@ def error_message(exc: Exception) -> str:
         return (
             "No he podido consultar al modelo ahora mismo (limite de uso o fallo del servicio). "
             f"Prueba de nuevo en un minuto. Detalle: {detalle}"
+        )
+    if isinstance(exc, RespuestaIncompleta):
+        return (
+            "El modelo no ha conseguido terminar el borrador esta vez (respuesta vacia o "
+            "cortada). Vuelve a intentarlo; si se repite, simplifica la peticion."
         )
     if isinstance(exc, BudgetExceeded):
         return (
@@ -324,7 +334,7 @@ def submit_request(text: str, limiter: RateLimiter, directorio: Path | None = No
         return None, f"Demasiadas peticiones seguidas: espera {espera:.0f} s."
     try:
         result = run_verified(text)
-    except (ConfigError, AgentApiError, BudgetExceeded) as exc:
+    except (ConfigError, AgentApiError, BudgetExceeded, RespuestaIncompleta) as exc:
         logger.warning("Peticion fallida: %s", exc)
         return None, error_message(exc)
     except Exception as exc:

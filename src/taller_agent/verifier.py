@@ -32,7 +32,7 @@ CRITERIOS = {
     "C5": "Sin diagnostico seguro, revision presencial y alcance",
     "C6": "Aviso de stock y formato completo",
 }
-JUDGE_MAX_TOKENS = 600
+JUDGE_MAX_TOKENS = 3000
 
 JUDGE_PROMPT = """Eres el revisor de presupuestos de Taller Motos Bahia. Evalua solo:
 C4: las operaciones de las lineas son coherentes con los km o el sintoma segun los fragmentos \

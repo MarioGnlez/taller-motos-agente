@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     max_tokens_per_run: int = 120_000
     # Tope compartido por agente, juez y reintentos de una misma peticion.
     max_tokens_per_request: int = 250_000
-    max_output_tokens: int = 2500
+    max_output_tokens: int = 8000
     min_remaining_usd: float = 0.30
     request_timeout_s: float = 60
     # Claves gratuitas: los limites son por numero de peticiones, no por tokens (ratelimit.py).

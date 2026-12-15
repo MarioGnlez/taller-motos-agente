@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 MAX_TURNOS = 6
 MAX_CARACTERES = 400
-TRIAGE_MAX_TOKENS = 400
+TRIAGE_MAX_TOKENS = 2500
 # Un 429 por minuto se reintenta como mucho una vez: cada reintento gasta una peticion.
 TRIAGE_RETRIES_429 = 1
 

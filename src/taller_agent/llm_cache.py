@@ -19,6 +19,11 @@ CACHE_FILE = "llm_cache.sqlite"
 HIT_FLAG = "cache_hit"
 
 
+def _truncada(gen) -> bool:
+    info = getattr(gen, "generation_info", None) or {}
+    return info.get("finish_reason") == "length"
+
+
 class SQLiteCache(BaseCache):
     """Clave: modelo y parametros (llm_string) mas mensajes (prompt).
 
@@ -69,6 +74,8 @@ class SQLiteCache(BaseCache):
 
     def update(self, prompt: str, llm_string: str, return_val: RETURN_VAL_TYPE) -> None:
         stored = [g for g in return_val if isinstance(g, ChatGeneration)] or list(return_val)
+        if any(_truncada(g) for g in stored):
+            return  # una respuesta cortada por max_tokens no es reutilizable
         with self._lock, self._db:
             self._db.execute(
                 "INSERT OR REPLACE INTO llm (key, value) VALUES (?, ?)",
