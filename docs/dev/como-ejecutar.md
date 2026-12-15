@@ -87,3 +87,12 @@ Borradores sinteticos para ver la interfaz sin gastar peticiones al modelo (sust
 ```
 uv run python -m taller_agent.demo
 ```
+
+## Continuar en otro equipo
+Lo que no esta en git: `.env` (claves), `.cache/` (cache del LLM y contador diario), `.chroma/` (indice), `salidas/` (borradores y video).
+
+1. `git clone` del repositorio privado (o `git pull`) y `git checkout feat/evaluacion-v1-v2` si el PR aun no esta fusionado. `uv sync`.
+2. Copia `.env.example` a `.env` y rellena las claves de OpenRouter y Langfuse. Para las evaluaciones: `OPENROUTER_MODEL` y `OPENROUTER_JUDGE_MODEL` en `deepseek/deepseek-v4-flash-0731`, y `DAILY_REQUEST_CAP=300` (con modelos de pago el tope de 40 corta el lote).
+3. Indice del manual: `uv run python -m taller_agent.rag`. Borradores de demostracion: `uv run python -m taller_agent.demo`. Web: `uv run app/app.py`.
+4. Evaluaciones: `uv run python evals/run_eval.py --version v1 --resume --yes` salta los casos que ya tienen resultado en `evals/resultados/v1/`. Con `LLM_CACHE=false` para no reutilizar respuestas.
+5. Estado exacto del trabajo en [progreso.md](progreso.md).

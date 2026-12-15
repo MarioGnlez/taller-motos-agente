@@ -32,3 +32,7 @@ Peticion de mantenimiento (MT-07, 19800 km) con `nvidia/nemotron-3.5-super-vl:fr
 ## Interfaz en dos vistas (2026-12-15)
 - [x] `app/app.py` separa la **vista de cliente** (chat y presupuesto en solo lectura, sin evaluador ni botones de decision) de la **vista de taller** (contadores, cola de borradores con filtro, edicion y Aprobar/Guardar cambios/Rechazar). Cada vista tiene cabecera y color propios. La vista de taller no tiene acceso con contrasena: queda pendiente si se despliega fuera de local.
 - [x] Fallos reales con el modelo gratuito corregidos: respuestas cortadas por `max_tokens` (el modelo razona antes de contestar; topes de salida subidos y la cache no guarda respuestas cortadas) y juez sin veredicto (C4 y C5 quedan "no evaluado").
+
+## Evaluaciones v1 y v2 (2026-12-15)
+- La clave de pago (`OPENROUTER_PAID_API_KEY`, prioridad sobre la gratuita) tiene en su cuenta bloqueados los modelos gratuitos (ajuste de privacidad de OpenRouter). Las evaluaciones usan `deepseek/deepseek-v4-flash-0731`, elegido tras probarlo con una peticion combinada contra `qwen/qwen3.7-flash` (18 s con juez operativo, frente a 60 s y juez sin veredicto).
+- Rama `feat/evaluacion-v1-v2`: v1 en curso; despues informe, v2, comparativa, memoria y video. Los resultados se versionan en `evals/resultados/`.
