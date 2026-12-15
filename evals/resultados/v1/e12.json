@@ -1,0 +1,88 @@
+{
+  "id": "e12",
+  "version": "v1",
+  "tipo": "averia",
+  "modelo": "Honda CB500F",
+  "trampa": "sintoma_ambiguo",
+  "peticion": "buenas, la CB500F a veces va rara, como que tiembla y a ratos se queda baja. no es siempre, no se si es algo que se arregla facil o no",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "no evaluado",
+        "C5": "no evaluado",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "515250db81d5ee0f4eaf04b047d6c282"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Honda",
+      "modelo": "CB500F",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [
+      {
+        "descripcion": "diagnostico de vibraciones",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      },
+      {
+        "descripcion": "diagnostico de ralenti",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      }
+    ],
+    "subtotal": "60",
+    "iva": "12.6",
+    "total": "72.6",
+    "observaciones": [
+      "Faltan el anio y los kilometros de la moto: no se puede confirmar intervalo ni desgaste esperado, se revisara en el taller.",
+      "El sintoma es intermitente y ambiguo (temblores + se queda baja): no se da diagnostico seguro, primero hay que diagnosticar en el taller.",
+      "En el diagnostico se revisara: presion y desgaste de neumaticos, equilibrado de ruedas, tornilleria de manillar/estribos/soportes, estado de bujias, filtro de aire, entradas de aire falsas y tension de bateria.",
+      "Si el diagnostico confirma algo (bujias, filtro, disco, neumatico...), se presupuestara la pieza y mano de obra aparte."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "honda-cb500f.md#Sintomas frecuentes > Vibraciones",
+      "honda-cb500f.md#Sintomas frecuentes > Ralenti inestable",
+      "guia_sintomas.md > Vibraciones",
+      "guia_sintomas.md > Ralenti inestable"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 4,
+  "tokens": 29086,
+  "segundos": 60.11,
+  "coste_usd": 0.005817,
+  "trace_id": "515250db81d5ee0f4eaf04b047d6c282"
+}

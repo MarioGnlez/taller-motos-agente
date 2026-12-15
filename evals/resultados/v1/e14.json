@@ -1,0 +1,99 @@
+{
+  "id": "e14",
+  "version": "v1",
+  "tipo": "averia",
+  "modelo": "KTM 390 Duke",
+  "trampa": null,
+  "peticion": "ola, la ktm 390 duke hace un ruido raro en la cadena, como un chasquido al acelerar. tengo que llevarla?",
+  "aprobado": true,
+  "n_intentos": 2,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": false,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "no evaluado",
+        "C5": "no evaluado",
+        "C6": "falla"
+      },
+      "fallos": [
+        {
+          "criterio": "C6",
+          "detalle": "Formato incompleto: hay lineas pero fuentes esta vacio: cita el fichero y la seccion del manual.",
+          "correccion": "Rellena esos campos en el borrador."
+        }
+      ],
+      "trace_id": "fad93ba02b09baecfa2c4e4c47426efb"
+    },
+    {
+      "numero": 2,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "269c6b916b2a9c41c99ddd1abd51b821"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "KTM",
+      "modelo": "390 Duke",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [
+      {
+        "descripcion": "diagnostico de ruido de transmision",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      }
+    ],
+    "subtotal": "36.00",
+    "iva": "7.56",
+    "total": "43.56",
+    "observaciones": [
+      "El chasquido al acelerar apunta a ruido en la cadena/transmision. Hay que revisar la tension y lubricacion de la cadena, el desgaste de pinon y corona y las guias/patines.",
+      "El diagnostico definitivo es presencial; no se confirma ninguna averia a distancia.",
+      "Sin referencia de piezas en el catalogo ilustrativo: la pieza exacta se determinara en el taller."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "ktm-390-duke.md#Sintomas frecuentes > Cadena o transmision con ruido"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "diagnostico de ruido de transmision"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 3,
+  "tokens": 16558,
+  "segundos": 12.62,
+  "coste_usd": 0.003312,
+  "trace_id": "269c6b916b2a9c41c99ddd1abd51b821"
+}

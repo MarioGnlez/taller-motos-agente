@@ -35,4 +35,5 @@ Peticion de mantenimiento (MT-07, 19800 km) con `nvidia/nemotron-3.5-super-vl:fr
 
 ## Evaluaciones v1 y v2 (2026-12-15)
 - La clave de pago (`OPENROUTER_PAID_API_KEY`, prioridad sobre la gratuita) tiene en su cuenta bloqueados los modelos gratuitos (ajuste de privacidad de OpenRouter). Las evaluaciones usan `deepseek/deepseek-v4-flash-0731`, elegido tras probarlo con una peticion combinada contra `qwen/qwen3.7-flash` (18 s con juez operativo, frente a 60 s y juez sin veredicto).
-- Rama `feat/evaluacion-v1-v2`: v1 en curso; despues informe, v2, comparativa, memoria y video. Los resultados se versionan en `evals/resultados/`.
+- Rama `feat/evaluacion-v1-v2`: v1 ejecutada sobre 25 de 40 casos (resultados en `evals/resultados/v1/`, informe en `docs/mejora/informe_v1.md`). Sin v2. Memoria, README, video y capturas actualizados.
+- Trazas para hacer publicas en Langfuse (URL en el apartado 9 de la memoria): e01 mantenimiento, e11 averia, e24 pieza, e28 y e22 con correccion del verificador.

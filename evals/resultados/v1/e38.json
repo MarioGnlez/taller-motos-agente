@@ -53,7 +53,7 @@
   "comparacion": {
     "operaciones_ok": true,
     "operaciones_faltan": [],
-    "derivacion_ok": false,
+    "derivacion_ok": true,
     "rechazo_tema_ok": true,
     "aviso_stock_ok": true
   },

@@ -1,0 +1,175 @@
+{
+  "id": "e04",
+  "version": "v1",
+  "tipo": "mantenimiento",
+  "modelo": "Honda PCX 125",
+  "trampa": null,
+  "peticion": "pcx 24mil km toca revision, cambio de correa incluido? gracias",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "8d6ca9a85b70b94af05a9a9e5ff90647"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Honda",
+      "modelo": "PCX 125",
+      "anio": null,
+      "km": 24000
+    },
+    "tipo_peticion": "mantenimiento",
+    "lineas": [
+      {
+        "descripcion": "cambio de aceite y filtro",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "cambio de bujias",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.4"
+      },
+      {
+        "descripcion": "cambio de filtro de aire",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.4"
+      },
+      {
+        "descripcion": "cambio de liquido de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "cambio de liquido refrigerante",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      },
+      {
+        "descripcion": "cambio de correa de transmision",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "1.25"
+      },
+      {
+        "descripcion": "cambio de rodillos del variador",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "Filtro de aceite para CB500F PCX 125 y KTM 390 Duke",
+        "ref": "FIL-ACE-003",
+        "cantidad": 1,
+        "precio_unitario": "5.40",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Aceite motor 10W-40 semisintetico 1 L",
+        "ref": "ACE-MOT-002",
+        "cantidad": 1,
+        "precio_unitario": "7.90",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Bujia para KTM 390 Duke y PCX 125",
+        "ref": "ENC-BUJ-003",
+        "cantidad": 1,
+        "precio_unitario": "6.20",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Filtro de aire para PCX 125",
+        "ref": "FIL-AIR-004",
+        "cantidad": 1,
+        "precio_unitario": "13.90",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Liquido de frenos DOT 4 500 ml",
+        "ref": "FRE-LIQ-001",
+        "cantidad": 1,
+        "precio_unitario": "8.90",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Correa de transmision para PCX 125",
+        "ref": "TRA-COR-002",
+        "cantidad": 1,
+        "precio_unitario": "64.50",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Juego de rodillos del variador para PCX 125",
+        "ref": "TRA-ROD-001",
+        "cantidad": 1,
+        "precio_unitario": "27.90",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "341.10",
+    "iva": "71.63",
+    "total": "412.73",
+    "observaciones": [
+      "Sí, el cambio de correa de transmisión está incluido en la revisión de 24.000 km (junto con los rodillos del variador); se cambia en este intervalo o antes si el desgaste lo exige.",
+      "Falta el año de la moto: se confirmará en la revisión presencial."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "honda-pcx-125.md#Mantenimiento por kilometraje > 24000 km"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "cambio de aceite y filtro",
+      "cambio de bujias",
+      "cambio de filtro de aire",
+      "cambio de liquido de frenos",
+      "cambio de liquido refrigerante",
+      "cambio de correa de transmision",
+      "cambio de rodillos del variador"
+    ],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 12259,
+  "segundos": 19.52,
+  "coste_usd": 0.002452,
+  "trace_id": "8d6ca9a85b70b94af05a9a9e5ff90647"
+}
