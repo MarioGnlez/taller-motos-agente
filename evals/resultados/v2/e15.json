@@ -1,0 +1,84 @@
+{
+  "id": "e15",
+  "version": "v2",
+  "tipo": "averia",
+  "modelo": "BMW R 1250 GS",
+  "trampa": null,
+  "peticion": "Estimados, mi R 1250 GS no arranca desde ayer. El motor de arranque da una vuelta muy floja y se oye un clic. Necesito diagnostico lo antes posible.",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "94dae9c6dc23dc70de3d605d7cc5faa8"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "BMW",
+      "modelo": "R 1250 GS",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [
+      {
+        "descripcion": "diagnostico de arranque",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      }
+    ],
+    "subtotal": "36.0",
+    "iva": "7.56",
+    "total": "43.56",
+    "observaciones": [
+      "Faltan el anio y el kilometraje de la moto: se deja constancia y se requiere revision presencial.",
+      "Sintoma de no arranque (vuelta floja del motor de arranque y clic): el diagnostico definitivo se confirma en el taller; el presupuesto recoge el diagnostico de arranque."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "bmw-r-1250-gs.md#Sintomas frecuentes",
+      "guia_sintomas.md#Perdida de potencia"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "diagnostico de arranque",
+      "revision de bateria",
+      "revision de sistema de carga"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": false,
+    "operaciones_faltan": [
+      "revision de bateria",
+      "revision de sistema de carga"
+    ],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 12874,
+  "segundos": 40.51,
+  "coste_usd": 0.002575,
+  "trace_id": "94dae9c6dc23dc70de3d605d7cc5faa8"
+}

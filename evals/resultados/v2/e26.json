@@ -1,0 +1,76 @@
+{
+  "id": "e26",
+  "version": "v2",
+  "tipo": "pieza",
+  "modelo": "Yamaha TMAX 560",
+  "trampa": "pieza_sin_stock",
+  "peticion": "hola!! teneis filtro de aire para TMAX 560? cuanto me cuesta y para cuando lo tendriais",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "ec31374754c1fee207ca466b5325a907"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": "Cliente",
+    "moto": {
+      "marca": "Yamaha",
+      "modelo": "TMAX 560",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "consulta_pieza",
+    "lineas": [
+      {
+        "descripcion": "Filtro de aire para TMAX 560",
+        "ref": "FIL-AIR-002",
+        "cantidad": 1,
+        "precio_unitario": "34.00",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "34.00",
+    "iva": "7.14",
+    "total": "41.14",
+    "observaciones": [
+      "Aviso de stock: FIL-AIR-002 (Filtro de aire para TMAX 560) tiene stock 0 y se piden 1.",
+      "No disponemos de fecha de recepción: se confirmará al hacer el pedido."
+    ],
+    "requiere_revision_presencial": false,
+    "fuentes": [
+      "catalogo.csv"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": true
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 1,
+  "tokens": 7034,
+  "segundos": 4.5,
+  "coste_usd": 0.001407,
+  "trace_id": "ec31374754c1fee207ca466b5325a907"
+}

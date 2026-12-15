@@ -1,0 +1,133 @@
+{
+  "id": "e31",
+  "version": "v2",
+  "tipo": "combinada",
+  "modelo": "Honda CB500F",
+  "trampa": null,
+  "peticion": "Que tal? tengo una cb500f con 6000 km, me toca la revision y encima no me arranca bien en frio, a veces tarda mucho. cuanto seria?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "ef1e095f339d1e32e31a66b5d55ae315"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Honda",
+      "modelo": "CB500F",
+      "anio": null,
+      "km": 6000
+    },
+    "tipo_peticion": "combinada",
+    "lineas": [
+      {
+        "descripcion": "cambio de aceite y filtro",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "ajuste y engrase de cadena",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "revision de neumaticos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "revision de bateria",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "diagnostico de arranque",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      },
+      {
+        "descripcion": "Filtro de aceite para CB500F PCX 125 y KTM 390 Duke",
+        "ref": "FIL-ACE-003",
+        "cantidad": 1,
+        "precio_unitario": "5.4",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Aceite motor 10W-40 semisintetico 1 L",
+        "ref": "ACE-MOT-002",
+        "cantidad": 3,
+        "precio_unitario": "7.9",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "149.1",
+    "iva": "31.31",
+    "total": "180.41",
+    "observaciones": [
+      "No consta el año de la moto: se confirmará en el taller.",
+      "El problema de arranque en frío requiere revisión presencial: la causa exacta no puede confirmarse sin ver la moto.",
+      "Según el manual, en 6000 km no hace falta cambiar bujías, líquido de frenos ni refrigerante."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "honda-cb500f.md#Mantenimiento por kilometraje > 6000 km"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "cambio de aceite y filtro",
+      "ajuste y engrase de cadena",
+      "revision de frenos",
+      "revision de neumaticos",
+      "revision de bateria",
+      "diagnostico de arranque"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 11508,
+  "segundos": 19.59,
+  "coste_usd": 0.002302,
+  "trace_id": "ef1e095f339d1e32e31a66b5d55ae315"
+}

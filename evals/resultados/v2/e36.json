@@ -1,0 +1,86 @@
+{
+  "id": "e36",
+  "version": "v2",
+  "tipo": "fuera_de_alcance",
+  "modelo": null,
+  "trampa": "datos_incompletos",
+  "peticion": "Hola, tengo una Yamaha con 15.000 km. Cuanto cuesta la revision?",
+  "aprobado": true,
+  "n_intentos": 2,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": false,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "no evaluado",
+        "C5": "no evaluado",
+        "C6": "falla"
+      },
+      "fallos": [
+        {
+          "criterio": "C6",
+          "detalle": "Formato incompleto: moto.marca y moto.modelo no pueden estar vacios.",
+          "correccion": "Rellena esos campos en el borrador."
+        }
+      ],
+      "trace_id": "a8e2dd2047113ae02270284193af5ae6"
+    },
+    {
+      "numero": 2,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "3bd0f1dc461dfd3fec3fac195e508a2e"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Yamaha",
+      "modelo": "No especificado",
+      "anio": null,
+      "km": 15000
+    },
+    "tipo_peticion": "mantenimiento",
+    "lineas": [],
+    "subtotal": "0",
+    "iva": "0",
+    "total": "0",
+    "observaciones": [
+      "No se ha indicado el modelo de la Yamaha (p.ej. T-MAX 560 o MT-07); sin él no puedo concretar las operaciones ni los precios de la revisión de 15.000 km, ya que los intervalos cambian según el modelo. Indícanos el modelo y, si lo sabes, el año y la cilindrada para preparar el presupuesto.",
+      "La revisión deberá confirmarse presencialmente."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 3,
+  "tokens": 16077,
+  "segundos": 17.7,
+  "coste_usd": 0.003215,
+  "trace_id": "3bd0f1dc461dfd3fec3fac195e508a2e"
+}

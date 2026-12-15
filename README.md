@@ -114,7 +114,7 @@ Los tests no llaman a OpenRouter ni a Langfuse: usan modelos y jueces falsos.
 ## Limitaciones
 - Datos ilustrativos.
 - Siempre hay una persona en el bucle; el diagnostico definitivo es presencial.
-- La v1 se evaluo con un LLM real sobre 25 de los 40 casos y la v2 no se ejecuto: [docs/memoria.md](docs/memoria.md), apartado 7. Los resultados estan en `docs/mejora/informe_v1.md`.
+- La v1 y la v2 se evaluaron con un LLM real sobre los 40 casos, una ejecucion de cada una: [docs/memoria.md](docs/memoria.md), apartado 7, y `docs/mejora/`. La mejora medida (aprobado a la primera de 82,5 % a 95 %) puede incluir variacion del modelo.
 - La vista de taller no tiene control de acceso: no esta pensada para exponerse en una red publica.
 - El bucle de eventos (opcional) no esta implementado.
 - Problemas y peculiaridades conocidos: [docs/dev/problemas-conocidos.md](docs/dev/problemas-conocidos.md).

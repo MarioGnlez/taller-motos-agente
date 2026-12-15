@@ -1,0 +1,116 @@
+{
+  "id": "e09",
+  "version": "v2",
+  "tipo": "mantenimiento",
+  "modelo": "Yamaha TMAX 560",
+  "trampa": null,
+  "peticion": "Estimado taller: la Yamaha TMAX 560 de mi propiedad ha alcanzado los 20000 km. Solicito presupuesto para la revision correspondiente.",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "c0b6104f0cf77600d21afb0de7024efe"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Yamaha",
+      "modelo": "TMAX 560",
+      "anio": null,
+      "km": 20000
+    },
+    "tipo_peticion": "mantenimiento",
+    "lineas": [
+      {
+        "descripcion": "cambio de aceite y filtro",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      },
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "revision de suspension",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "revision de bateria",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "Filtro de aceite para MT-07 y TMAX 560",
+        "ref": "FIL-ACE-001",
+        "cantidad": 1,
+        "precio_unitario": "6.50",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Aceite motor 10W-40 sintetico 4 L",
+        "ref": "ACE-MOT-004",
+        "cantidad": 1,
+        "precio_unitario": "32.90",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "135.40",
+    "iva": "28.43",
+    "total": "163.83",
+    "observaciones": [
+      "Falta el anio de la moto: debe confirmarse en la revision presencial.",
+      "El manual fija el intervalo en 18000 km; se aplica la revision de 20000 km (bujias y refrigerante no entran hasta 24000 km)."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "yamaha-tmax-560.md#Mantenimiento por kilometraje > 18000 km"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "cambio de aceite y filtro",
+      "revision de frenos",
+      "revision de suspension",
+      "revision de bateria"
+    ],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 1,
+  "tokens": 8315,
+  "segundos": 10.08,
+  "coste_usd": 0.001663,
+  "trace_id": "c0b6104f0cf77600d21afb0de7024efe"
+}

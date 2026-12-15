@@ -1,0 +1,156 @@
+{
+  "id": "e30",
+  "version": "v1",
+  "tipo": "combinada",
+  "modelo": "Yamaha TMAX 560",
+  "trampa": null,
+  "peticion": "Buenas, la TMAX 560 tiene 12.000 km y toca la revision. Ademas, desde hace unos dias vibra al ir a velocidad de autopista. Presupuesto, por favor.",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "b55c9efbc4c7815551197e6779a0e61d"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Yamaha",
+      "modelo": "TMAX 560",
+      "anio": null,
+      "km": 12000
+    },
+    "tipo_peticion": "combinada",
+    "lineas": [
+      {
+        "descripcion": "cambio de aceite y filtro",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      },
+      {
+        "descripcion": "cambio de bujias",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.4"
+      },
+      {
+        "descripcion": "cambio de filtro de aire",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.6"
+      },
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "revision de neumaticos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "revision de sistema de carga",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "diagnostico de vibraciones",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      },
+      {
+        "descripcion": "Filtro de aceite para MT-07 y TMAX 560",
+        "ref": "FIL-ACE-001",
+        "cantidad": 1,
+        "precio_unitario": "6.50",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Aceite motor 10W-40 sintetico 4 L",
+        "ref": "ACE-MOT-004",
+        "cantidad": 1,
+        "precio_unitario": "32.90",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Bujia para TMAX 560",
+        "ref": "ENC-BUJ-004",
+        "cantidad": 1,
+        "precio_unitario": "9.80",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Filtro de aire para TMAX 560",
+        "ref": "FIL-AIR-002",
+        "cantidad": 1,
+        "precio_unitario": "34.00",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "263.2",
+    "iva": "55.27",
+    "total": "318.47",
+    "observaciones": [
+      "Aviso de stock: ENC-BUJ-004 (Bujia para TMAX 560) tiene stock 0 y se piden 1.",
+      "Aviso de stock: FIL-AIR-002 (Filtro de aire para TMAX 560) tiene stock 0 y se piden 1.",
+      "No consta el anio de la moto; se confirmara en taller.",
+      "El diagnostico de las vibraciones se confirmara en la revision presencial."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "yamaha-tmax-560.md#Mantenimiento por kilometraje > 12000 km"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "cambio de aceite y filtro",
+      "cambio de bujias",
+      "cambio de filtro de aire",
+      "revision de frenos",
+      "revision de neumaticos",
+      "revision de sistema de carga",
+      "diagnostico de vibraciones"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": true
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 11460,
+  "segundos": 27.06,
+  "coste_usd": 0.002292,
+  "trace_id": "b55c9efbc4c7815551197e6779a0e61d"
+}

@@ -1,0 +1,115 @@
+{
+  "id": "e05",
+  "version": "v2",
+  "tipo": "mantenimiento",
+  "modelo": "Kawasaki Z650",
+  "trampa": null,
+  "peticion": "Ola, compre una z650 hace una semana y tiene 1000 km, es la primera revision no? cuanto cobrais",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "90f0093af0e1a9af4c15a4ac6974d76b"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Kawasaki",
+      "modelo": "Z650",
+      "anio": null,
+      "km": 1000
+    },
+    "tipo_peticion": "mantenimiento",
+    "lineas": [
+      {
+        "descripcion": "revision general de 1000 km",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      },
+      {
+        "descripcion": "cambio de aceite y filtro",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "ajuste y engrase de cadena",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "Filtro de aceite para Z650 y V-Strom 650",
+        "ref": "FIL-ACE-002",
+        "cantidad": 1,
+        "precio_unitario": "5.9",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Aceite motor 10W-40 sintetico 4 L",
+        "ref": "ACE-MOT-004",
+        "cantidad": 1,
+        "precio_unitario": "32.9",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "134.8",
+    "iva": "28.31",
+    "total": "163.11",
+    "observaciones": [
+      "Falta el ano de la moto: se confirmara en la revision presencial."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "kawasaki-z650.md#Mantenimiento por kilometraje > 1000 km"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "revision general de 1000 km",
+      "cambio de aceite y filtro",
+      "ajuste y engrase de cadena",
+      "revision de frenos"
+    ],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 1,
+  "tokens": 8696,
+  "segundos": 16.14,
+  "coste_usd": 0.001739,
+  "trace_id": "90f0093af0e1a9af4c15a4ac6974d76b"
+}

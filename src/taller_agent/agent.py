@@ -72,7 +72,7 @@ def build_chat_model(
     )
 
 
-def build_agent(version: str = "v1", model: BaseChatModel | None = None):
+def build_agent(version: str = "v2", model: BaseChatModel | None = None):
     """Agente con las herramientas del taller y salida estructurada `Presupuesto`."""
     prompt = load_prompt(version)
     return create_deep_agent(

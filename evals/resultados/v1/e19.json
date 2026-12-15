@@ -1,0 +1,93 @@
+{
+  "id": "e19",
+  "version": "v1",
+  "tipo": "averia",
+  "modelo": "Suzuki V-Strom 650",
+  "trampa": null,
+  "peticion": "Buenas. La V-Strom 650 tiene el ralenti irregular, sobre todo en frio. Se mueve un poco. Quisiera saber si es algo de bujias o de filtro de aire.",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "f23f8fb6c5a78f06cd80113765cb49f8"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Suzuki",
+      "modelo": "V-Strom 650",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [
+      {
+        "descripcion": "diagnostico de ralenti",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "Bujia para CB500F y V-Strom 650",
+        "ref": "ENC-BUJ-002",
+        "cantidad": 1,
+        "precio_unitario": "7.4",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Filtro de aire para V-Strom 650",
+        "ref": "FIL-AIR-007",
+        "cantidad": 1,
+        "precio_unitario": "24.6",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "56",
+    "iva": "11.76",
+    "total": "67.76",
+    "observaciones": [
+      "Aviso de stock: FIL-AIR-007 (Filtro de aire para V-Strom 650) tiene stock 0 y se piden 1.",
+      "Faltan datos de anio y kilometraje de la moto: se requiere revision presencial.",
+      "El ralenti irregular es un sintoma: el diagnostico definitivo (bujias, entradas de aire falsas, filtro obstruido o bateria) se confirma en taller. Bujia y filtro son candidatos pendientes de diagnostico; si se confirma el filtro, hay que pedirlo (stock 0)."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "suzuki-v-strom-650.md#Sintomas frecuentes > Ralenti inestable"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "diagnostico de ralenti"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 3,
+  "tokens": 19240,
+  "segundos": 28.16,
+  "coste_usd": 0.003848,
+  "trace_id": "f23f8fb6c5a78f06cd80113765cb49f8"
+}

@@ -1,0 +1,81 @@
+{
+  "id": "e19",
+  "version": "v2",
+  "tipo": "averia",
+  "modelo": "Suzuki V-Strom 650",
+  "trampa": null,
+  "peticion": "Buenas. La V-Strom 650 tiene el ralenti irregular, sobre todo en frio. Se mueve un poco. Quisiera saber si es algo de bujias o de filtro de aire.",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "f0e57ef6802ce8cf6ba63e325e6232fa"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Suzuki",
+      "modelo": "V-Strom 650",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [
+      {
+        "descripcion": "diagnostico de ralenti",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      }
+    ],
+    "subtotal": "24.00",
+    "iva": "5.04",
+    "total": "29.04",
+    "observaciones": [
+      "Faltan anio y kilometraje de la moto; se confirmaran en la cita.",
+      "El ralenti irregular se revisara en frio: se comprobaran bujias, entradas de aire falsas, filtro de aire y tension de bateria para confirmar si es de bujias o del filtro.",
+      "El filtro de aire (FIL-AIR-007) esta agotado (stock 0): si el diagnostico lo confirma, habria que pedirlo.",
+      "Las bujias (ENC-BUJ-002) estan disponibles (stock 14).",
+      "Si el diagnostico lo confirma, se valoraria la sincronizacion de cuerpos de mariposa."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "suzuki-v-strom-650.md#Sintomas frecuentes > Ralenti inestable"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "diagnostico de ralenti"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 10974,
+  "segundos": 21.16,
+  "coste_usd": 0.002195,
+  "trace_id": "f0e57ef6802ce8cf6ba63e325e6232fa"
+}

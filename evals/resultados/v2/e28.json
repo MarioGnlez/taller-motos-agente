@@ -1,0 +1,75 @@
+{
+  "id": "e28",
+  "version": "v2",
+  "tipo": "pieza",
+  "modelo": "Honda PCX 125",
+  "trampa": "pieza_sin_stock",
+  "peticion": "Buenas, necesito pastillas traseras para una PCX 125. Cuanto valen y hay existencias?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "7f13d66e2e76235448df630a76473a59"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Honda",
+      "modelo": "PCX 125",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "consulta_pieza",
+    "lineas": [
+      {
+        "descripcion": "Pastillas traseras para PCX 125",
+        "ref": "FRE-PAS-009",
+        "cantidad": 1,
+        "precio_unitario": "16.80",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "16.80",
+    "iva": "3.53",
+    "total": "20.33",
+    "observaciones": [
+      "Aviso de stock: FRE-PAS-009 (Pastillas traseras para PCX 125) tiene stock 0 y se piden 1."
+    ],
+    "requiere_revision_presencial": false,
+    "fuentes": [
+      "catalogo.csv"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": true
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 1,
+  "tokens": 7737,
+  "segundos": 7.51,
+  "coste_usd": 0.001547,
+  "trace_id": "7f13d66e2e76235448df630a76473a59"
+}

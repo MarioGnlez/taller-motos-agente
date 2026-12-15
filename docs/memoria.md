@@ -2,7 +2,7 @@
 
 Proyecto de la opcion B (bucles alrededor de un agente). Los datos del taller son ilustrativos: precios, referencias, tiempos e intervalos de mantenimiento no proceden de ningun fabricante.
 
-Estado de este documento: la evaluacion de la v1 se ejecuto con un LLM real sobre 25 de los 40 casos. La v2 no se llego a ejecutar y el apartado 7 lo dice con claridad; no hay ninguna cifra inventada.
+Estado de este documento: las evaluaciones v1 y v2 se ejecutaron con un LLM real sobre los 40 casos (apartado 7). No hay ninguna cifra inventada y las limitaciones de la comparacion estan dichas.
 
 ## 1. Introduccion y caso
 
@@ -159,52 +159,73 @@ Orden de evaluacion: primero C1, C2, C3 y C6. Si alguno falla, se devuelven los 
 
 ## 7. Resultado del bucle de mejora
 
-**Alcance real.** Se ejecuto la v1 (`src/taller_agent/prompts/v1.md`) sobre **25 de los 40 casos** de `evals/dataset.jsonl`, con `deepseek/deepseek-v4-flash-0731` como agente y como juez. Los 15 casos restantes no se ejecutaron por falta de tiempo: e15 a e20 (averia), e29 a e32 (combinadas) y e33 a e37 (fuera de alcance). **No existe v2 ni comparativa v1 contra v2**: el ciclo de mejora (medir, corregir, volver a medir) esta construido (`run_eval.py`, `analyze_traces.py`, `comparar.py`) pero solo se completo la primera medicion. Las cifras de abajo salen de `evals/resultados/v1/` y de [mejora/informe_v1.md](mejora/informe_v1.md).
+Se ejecutaron la v1 (`src/taller_agent/prompts/v1.md`) y la v2 (`prompts/v2.md`) sobre los **40 casos** de `evals/dataset.jsonl` (10 de mantenimiento, 10 de averia, 8 de pieza, 4 combinados y 8 fuera de alcance, con casos trampa como pieza sin stock, modelo no catalogado, sintoma ambiguo, datos incompletos y trabajo que el taller no hace). Agente y juez: `deepseek/deepseek-v4-flash-0731`, sin cache del LLM. Una sola ejecucion de cada version y por caso. Cifras de `evals/resultados/`, [mejora/informe_v1.md](mejora/informe_v1.md), [mejora/informe_v2.md](mejora/informe_v2.md) y [mejora/comparativa.md](mejora/comparativa.md).
 
-Casos ejecutados: 10 de mantenimiento (e01 a e10), 4 de averia (e11 a e14), 8 de pieza (e21 a e28) y 3 fuera de alcance (e38 a e40).
+### 7.1 Errores encontrados en la v1
 
-### 7.1 Resultados de la v1
-
-| Metrica | v1 (25 casos) |
+| Metrica | v1 |
 |---|---|
-| Aprobado a la primera | 80 % |
+| Aprobado a la primera | 82,5 % |
 | Aprobado tras reintentos | 100 % |
-| Reintentos medios por caso | 0,2 |
-| Coste estimado medio por caso | 0,0025 USD |
-| Latencia media | 14,3 s |
-| Tokens medios | 12 459 |
+| Reintentos medios por caso | 0,175 |
+| Coste estimado medio por caso | 0,0028 USD |
+| Latencia media | 19,5 s |
+| Tokens medios | 14 057 |
+| Todo lo esperado correcto | 87,5 % |
 
-Fallos en el primer intento (casos con algun fallo del criterio): C1, C2 y C3 en 0 casos; C4 en 1 (e28); C5 en 1 (e28); C6 en 4 (e09, e14, e22 y e23). Todos se resolvieron en el segundo intento. La comparacion con lo esperado del dataset (operaciones obligatorias, derivacion, rechazo de tema y aviso de stock) da 100 % en los 25 casos.
+Fallos en el primer intento: C1, C2 y C3 en 0 casos; C4 en 3 (e28, e29, e32); C5 en 2 (e28, e32); C6 en 4 (e09, e14, e22, e23). Todos se resolvieron con reintentos. Patrones:
 
-Dos advertencias para leer estas cifras:
-
-- C1 a C3 salen siempre en 0 porque `normalizar_borrador` (en codigo) corrige precios, horas y totales antes de verificar. Eso es una decision de diseno para ahorrar peticiones, y significa que esos criterios casi no pueden fallar; no demuestra que el modelo calcule bien.
-- El coste es una estimacion con `EVAL_PRICE_PER_MTOK_USD=0.2`, no el cargo real de OpenRouter. 25 casos sin muestra repetida no permiten concluir mejoras de un punto porcentual; sirven para ver los patrones de fallo.
-
-Patrones de fallo, por orden de frecuencia: **C6 (4 casos)**, `fuentes` vacio en el primer borrador (hay lineas pero no se cita el manual); **C4 y C5 (1 caso, e28)**, una consulta de pieza que el agente trato como revision presencial y sin la linea de la pieza pedida.
+- **C6, `fuentes` vacio (4 casos):** el borrador tenia lineas pero no citaba el manual.
+- **C4 y C5 en una consulta de pieza (e28):** el agente marco revision presencial en una simple consulta de precio y existencias y omitio la linea de la pieza pedida.
+- **C4 en peticiones combinadas (e29, e32).**
+- **Contra lo esperado del dataset** (hay 5 casos que ningun reintento arregla porque el verificador los da por validos): operaciones obligatorias que faltan en tres averias (e15 bateria y carga, e16 neumaticos, e20 diagnostico de arranque) y dos peticiones de trabajo que el taller no hace (e34 pintura, e35 reprogramar la centralita) que se atendieron en vez de rechazarse.
 
 ### 7.2 Cambios aplicados (v2)
-No se aplicaron. A partir del informe, los cambios que se harian son (propuestos, sin probar): hacer que el prompt exija citar `fuentes` siempre que haya lineas (causa de C6) y reforzar que una consulta de precio y existencias de una pieza concreta no requiere revision presencial (causa de C4 y C5).
+Solo dos, ambos en el prompt y cada uno ligado a un patron de fallo de la v1:
+
+1. **`fuentes` nunca vacio si hay lineas:** copiar las fuentes del contexto y, en una consulta de pieza, citar `catalogo.csv`. Ataca el patron de C6.
+2. **Consulta simple de pieza:** con modelo conocido y sin sintoma no requiere revision presencial y lleva siempre la linea de la pieza pedida, con aviso de stock si esta agotada. Ataca C4 y C5 de e28.
+
+No se tocaron las operaciones obligatorias de averia (e15, e16, e20) ni el rechazo de e34 y e35: quedan para una v3.
 
 ### 7.3 Comparacion v1 contra v2
-No disponible: la v2 no se ejecuto.
+
+| Metrica | v1 | v2 |
+|---|---|---|
+| Aprobado a la primera | 82,5 % | 95 % |
+| Aprobado tras reintentos | 100 % | 100 % |
+| Reintentos medios por caso | 0,175 | 0,05 |
+| Coste estimado medio por caso | 0,0028 USD | 0,0022 USD |
+| Latencia media | 19,5 s | 15,5 s |
+| Tokens medios | 14 057 | 10 976 |
+| Fallos C4 / C5 / C6 en el primer intento | 3 / 2 / 4 | 0 / 0 / 2 |
+| Todo lo esperado correcto | 87,5 % | 87,5 % |
+
+![Comparativa v1 frente a v2](mejora/comparativa_v1_v2.png)
+
+Lectura honesta de la tabla:
+
+- Los casos de C6 que la v1 fallaba (e09, e14, e22, e23) y e28 se aprueban a la primera con la v2; las trazas de e22 y e28 en el apartado 9 permiten verlo. Eso coincide con los dos cambios.
+- C4 y C5 tambien bajan en e29 y e32, que los cambios no tocan. Con una sola ejecucion por version y un modelo no determinista, parte de la mejora puede ser variacion y no efecto del prompt; no se repitio la medicion.
+- La v2 introduce dos fallos de C6 que la v1 no tenia (e20 y e36). El total esperado no cambia: los 5 casos de arriba siguen igual.
+- Coste y latencia son estimaciones (`EVAL_PRICE_PER_MTOK_USD=0.2`) y la latencia depende del proveedor en cada momento. C1 a C3 salen siempre en 0 porque `normalizar_borrador` corrige precios, horas y totales en codigo antes de verificar, asi que no demuestran que el modelo calcule bien.
 
 ### 7.4 Casos documentados de correccion del verificador
-Dos casos reales de la v1 en los que el evaluador detecta fallos y el reintento los corrige. Cada intento es una traza de Langfuse:
+Dos casos de la v1 en los que el evaluador detecta fallos y el reintento los corrige (cada intento es una traza de Langfuse):
 
-- **e28** ("necesito pastillas traseras para una PCX 125, cuanto valen y hay existencias?"). Primer intento: el juez marca C5 (no procede pedir revision presencial en una simple consulta de precio) y C4 (falta la linea con la pieza FRE-PAS-009). Segundo intento, con esas correcciones, aprobado. Trazas: [intento 1](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/02ffa8611e516a6de6181565fc80a694), [intento 2](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/70461044c49164cd6ad3fb9414b2b467).
-- **e22** ("teneis disco delantero para la CB500F y cuanto vale"). Primer intento: C6, hay lineas pero `fuentes` esta vacio. Segundo intento, con la correccion, aprobado. Trazas: [intento 1](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/94303cad01ea16c6d0fc7060d42e930d), [intento 2](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/48d09f578fe70c89e41367bc634c225d).
+- **e28** ("pastillas traseras para una PCX 125, cuanto valen y hay existencias?"). Intento 1: el juez marca C5 (no procede revision presencial en una consulta de precio) y C4 (falta la linea FRE-PAS-009). Intento 2, con esas correcciones: aprobado. Trazas: [intento 1](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/02ffa8611e516a6de6181565fc80a694), [intento 2](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/70461044c49164cd6ad3fb9414b2b467). Con la v2 el mismo caso se aprueba a la primera: [traza](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/7f13d66e2e76235448df630a76473a59).
+- **e22** ("teneis disco delantero para la CB500F y cuanto vale"). Intento 1: C6, `fuentes` vacio. Intento 2: aprobado. Trazas: [intento 1](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/94303cad01ea16c6d0fc7060d42e930d), [intento 2](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/48d09f578fe70c89e41367bc634c225d). Con la v2: [traza](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/24da4964a68f0bed3724330b4a9c865a).
 
 Los tests (`tests/test_verifier.py`) tambien comprueban el bucle con un agente y un juez falsos.
 
 ### 7.5 Correccion de la propia evaluacion
-Al leer el informe aparecieron tres "casos trampa fallidos" (e38 a e40, fuera de tema) que en realidad se habian rechazado bien. La causa era `derivacion_ok` en `compare_expected`: para un caso que no debe derivarse exigia que el tipo no fuera `fuera_de_alcance`, y un rechazo de tema lo es. Se corrigio la regla y se recalculo el campo `comparacion` de los 25 resultados desde los borradores guardados, sin volver a llamar al modelo.
+Al leer el primer informe aparecieron tres "casos trampa fallidos" (e38 a e40, fuera de tema) que en realidad se habian rechazado bien. La causa era `derivacion_ok` en `compare_expected`: para un caso que no debe derivarse exigia que el tipo no fuera `fuera_de_alcance`, y un rechazo de tema lo es. Se corrigio la regla y se recalculo el campo `comparacion` de los resultados ya guardados desde los borradores, sin volver a llamar al modelo.
 
 ## 8. Limites y trabajo futuro
 
 - Los datos son ilustrativos. Un taller real tendria que cargar su catalogo, sus tiempos y los manuales del fabricante.
 - Siempre hay una persona en el bucle. El verificador reduce errores, no los elimina, y no sustituye al mecanico.
-- Verificacion con un LLM real limitada: 25 casos de la v1 con `deepseek/deepseek-v4-flash-0731` (apartado 7) y algunas peticiones desde la interfaz con un modelo gratuito de NVIDIA. No hay v2 ni medicion repetida. En una prueba anterior sin topes, un bucle del agente agoto una clave de 20 USD; por eso existen los topes de `limits.py`.
+- Verificacion con un LLM real limitada: 40 casos de cada version con `deepseek/deepseek-v4-flash-0731` (apartado 7) y algunas peticiones desde la interfaz con un modelo gratuito de NVIDIA. Una sola ejecucion de cada version, sin medicion repetida. En una prueba anterior sin topes, un bucle del agente agoto una clave de 20 USD; por eso existen los topes de `limits.py`.
 - Los modelos gratuitos de OpenRouter a veces devuelven la salida estructurada vacia o cortada (razonan antes de contestar); el codigo lo trata, pero la calidad varia.
 - El filtro de alcance es deterministico y se equivoca hacia dejar pasar: una peticion ajena sin palabras reconocidas, o que mezcla moto y otro tema, llega al agente y depende del prompt y de C5.
 - C4 y C5 dependen de un LLM juez, que puede fallar. Un modelo de decision (clasificador barato con probabilidades) seria una alternativa por probar.

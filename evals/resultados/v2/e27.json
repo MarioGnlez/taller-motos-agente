@@ -1,0 +1,76 @@
+{
+  "id": "e27",
+  "version": "v2",
+  "tipo": "pieza",
+  "modelo": "Kawasaki Z650",
+  "trampa": "pieza_sin_stock",
+  "peticion": "pastillas traseras para z650, hay? precio?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "b551602756bef90188de50e74373631e"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Kawasaki",
+      "modelo": "Z650",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "consulta_pieza",
+    "lineas": [
+      {
+        "descripcion": "Pastillas traseras para Z650 y V-Strom 650",
+        "ref": "FRE-PAS-006",
+        "cantidad": 1,
+        "precio_unitario": "19.20",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "19.20",
+    "iva": "4.03",
+    "total": "23.23",
+    "observaciones": [
+      "Aviso de stock: FRE-PAS-006 (Pastillas traseras para Z650 y V-Strom 650) tiene stock 0 y se piden 1.",
+      "El anio y el kilometraje no constan en la peticion; para esta consulta de pieza no son imprescindibles."
+    ],
+    "requiere_revision_presencial": false,
+    "fuentes": [
+      "catalogo.csv"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": true
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 1,
+  "tokens": 8007,
+  "segundos": 9.17,
+  "coste_usd": 0.001601,
+  "trace_id": "b551602756bef90188de50e74373631e"
+}

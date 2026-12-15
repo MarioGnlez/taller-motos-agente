@@ -1,0 +1,66 @@
+{
+  "id": "e36",
+  "version": "v1",
+  "tipo": "fuera_de_alcance",
+  "modelo": null,
+  "trampa": "datos_incompletos",
+  "peticion": "Hola, tengo una Yamaha con 15.000 km. Cuanto cuesta la revision?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "71b02c26abfea92418b2866fc09fe934"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Yamaha",
+      "modelo": "no indicado",
+      "anio": null,
+      "km": 15000
+    },
+    "tipo_peticion": "mantenimiento",
+    "lineas": [],
+    "subtotal": "0",
+    "iva": "0",
+    "total": "0",
+    "observaciones": [
+      "El cliente indica solo la marca Yamaha y 15.000 km, sin especificar el modelo, y no hay forma de identificarlo de forma fiable (podria ser un TMAX 560 o una MT-07, entre otros). Necesitamos el modelo exacto para preparar el presupuesto de la revision de 15.000 km.",
+      "Al no poder identificar la moto no se puede dar un presupuesto fiable, por lo que se requiere revision presencial para confirmar modelo y estado."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 9086,
+  "segundos": 8.33,
+  "coste_usd": 0.001817,
+  "trace_id": "71b02c26abfea92418b2866fc09fe934"
+}

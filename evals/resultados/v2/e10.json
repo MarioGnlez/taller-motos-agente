@@ -1,0 +1,66 @@
+{
+  "id": "e10",
+  "version": "v2",
+  "tipo": "mantenimiento",
+  "modelo": "Kawasaki Z650",
+  "trampa": "datos_incompletos",
+  "peticion": "Hola, tengo una Kawasaki Z650 y necesito la revision. No se cuantos km tiene, no la he mirado. Me podeis decir cuanto cuesta?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "1092ca07149953fb5b822c652a4e3639"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Kawasaki",
+      "modelo": "Z650",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "mantenimiento",
+    "lineas": [],
+    "subtotal": "0",
+    "iva": "0",
+    "total": "0",
+    "observaciones": [
+      "Falta el kilometraje de la moto: sin los km no se puede aplicar el intervalo de mantenimiento del manual. Comprueba el cuentakilómetros y dínos los km para preparar el presupuesto.",
+      "El precio de la revisión dependerá de las operaciones que correspondan según los km."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 9801,
+  "segundos": 17.72,
+  "coste_usd": 0.00196,
+  "trace_id": "1092ca07149953fb5b822c652a4e3639"
+}

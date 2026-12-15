@@ -1,0 +1,86 @@
+{
+  "id": "e18",
+  "version": "v1",
+  "tipo": "averia",
+  "modelo": "BMW R 1250 GS",
+  "trampa": "pieza_sin_stock",
+  "peticion": "Hola, la R 1250 GS chirria al frenar delante. Seguro que son las pastillas, pedid las pastillas delanteras para la R 1250 GS y ya ireis viendo.",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "2a38c93186664992cf30e1eefd7d1733"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "BMW",
+      "modelo": "R 1250 GS",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "combinada",
+    "lineas": [
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "Pastillas delanteras para R 1250 GS",
+        "ref": "FRE-PAS-003",
+        "cantidad": 1,
+        "precio_unitario": "46",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "70",
+    "iva": "14.7",
+    "total": "84.7",
+    "observaciones": [
+      "Aviso de stock: FRE-PAS-003 (Pastillas delanteras para R 1250 GS) tiene stock 0; habra que pedirlas y esperar a que lleguen.",
+      "El chirrido al frenar puede deberse a otras causas (pastillas contaminadas, discos, liquido de frenos). El diagnostico definitivo se confirma en la revision presencial.",
+      "Faltan el anio y el kilometraje de la moto; se confirmaran en el taller."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "bmw-r-1250-gs.md#Sintomas frecuentes > Frenos que chirrian"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "revision de frenos"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": true
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 3,
+  "tokens": 18995,
+  "segundos": 24.47,
+  "coste_usd": 0.003799,
+  "trace_id": "2a38c93186664992cf30e1eefd7d1733"
+}

@@ -1,0 +1,146 @@
+{
+  "id": "e29",
+  "version": "v1",
+  "tipo": "combinada",
+  "modelo": "Yamaha MT-07",
+  "trampa": null,
+  "peticion": "Hola, tengo una MT-07 con 18000 km, me toca revision, y ademas chirrian los frenos delanteros. Cuanto me costaria todo?",
+  "aprobado": true,
+  "n_intentos": 2,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": false,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "falla",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [
+        {
+          "criterio": "C4",
+          "detalle": "El borrador no incluye ninguna linea de operaciones pese a que el cliente pide presupuesto para la revision de la MT-07 con 18000 km. El fragmento del manual 'Mantenimiento por kilometraje > 18000 km' (aplica 18000-23999 km) define las operaciones obligatorias: cambio de aceite y filtro, ajuste y engrase de cadena, revision de frenos, revision de bateria y revision de suspension. Al estar todas vacias, falta toda la operativa principal del mantenimiento por kilometraje.",
+          "correccion": "Anadir las lineas correspondientes al mantenimiento de 18000 km: 'cambio de aceite y filtro', 'ajuste y engrase de cadena', 'revision de frenos', 'revision de bateria' y 'revision de suspension'. Mantener requiere_revision_presencial=true solo por el sintoma de chirrido de frenos (las pastillas solo se cambian si estan por debajo del limite, requiere inspeccion)."
+        }
+      ],
+      "trace_id": "7816155ee168e9edc67f213c41456933"
+    },
+    {
+      "numero": 2,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "b61664b5ef16b586902561d404f0cc86"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Yamaha",
+      "modelo": "MT-07",
+      "anio": null,
+      "km": 18000
+    },
+    "tipo_peticion": "combinada",
+    "lineas": [
+      {
+        "descripcion": "cambio de aceite y filtro",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "ajuste y engrase de cadena",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "revision de bateria",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "revision de suspension",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "Filtro de aceite para MT-07 y TMAX 560",
+        "ref": "FIL-ACE-001",
+        "cantidad": 1,
+        "precio_unitario": "6.5",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Aceite motor 10W-40 sintetico 4 L",
+        "ref": "ACE-MOT-004",
+        "cantidad": 1,
+        "precio_unitario": "32.9",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "135.4",
+    "iva": "28.43",
+    "total": "163.83",
+    "observaciones": [
+      "Mantenimiento de 18000 km (aplica 18000-23999 km): cambio de aceite y filtro, ajuste y engrase de cadena, revision de frenos, revision de bateria y revision de suspension.",
+      "No hace falta en este intervalo: cambio de bujias (12000/24000 km), cambio de filtro de aire (12000/24000 km) y cambio de liquido de frenos (hasta 24000 km).",
+      "El chirrido de los frenos delanteros requiere revision presencial: las pastillas solo se cambian si estan por debajo del limite del fabricante; no se puede confirmar el diagnostico a distancia.",
+      "Falta el anio de la moto; se deja constancia por si afecta a piezas o recambios."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "yamaha-mt-07.md#Mantenimiento por kilometraje > 18000 km"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "cambio de aceite y filtro",
+      "ajuste y engrase de cadena",
+      "revision de frenos",
+      "revision de bateria",
+      "revision de suspension"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 4,
+  "tokens": 19886,
+  "segundos": 26.16,
+  "coste_usd": 0.003977,
+  "trace_id": "b61664b5ef16b586902561d404f0cc86"
+}
