@@ -6,7 +6,7 @@ from pathlib import Path
 import gradio as gr
 import pytest
 
-from taller_agent import drafts
+from taller_agent import drafts, triage
 from taller_agent.limits import BudgetExceeded
 from taller_agent.pipeline import AgentApiError, Intento, VerifiedResult
 from taller_agent.ratelimit import DailyLimitReached
@@ -127,24 +127,24 @@ def test_parse_lines_skips_empty_and_rejects_bad_numbers():
     ],
 )
 def test_triage_first_reply(texto, tipo):
-    assert app.triaje("", texto).tipo == tipo
+    assert triage.reglas("", texto).tipo == tipo
 
 
 def test_triage_accumulates_context_and_asks_concretely():
-    primero = app.triaje("", "me chirrian los frenos")
+    primero = triage.reglas("", "me chirrian los frenos")
     assert "marca y el modelo" in primero.mensaje
-    segundo = app.triaje(primero.texto, "es una Honda CB500F")
+    segundo = triage.reglas(primero.texto, "es una Honda CB500F")
     assert segundo.tipo == "listo" and "Honda CB500F" in segundo.mensaje
     assert "chirrian" in segundo.texto and "CB500F" in segundo.texto
-    km = app.triaje("", "Mi MT-07 necesita la revision")
+    km = triage.reglas("", "Mi MT-07 necesita la revision")
     assert km.tipo == "falta_km" and "kilometros" in km.mensaje
-    assert app.triaje(km.texto, "19.800").tipo == "listo"
-    assert app.triaje(km.texto, "19800").tipo == "listo"
+    assert triage.reglas(km.texto, "19.800").tipo == "listo"
+    assert triage.reglas(km.texto, "19800").tipo == "listo"
 
 
 def test_triage_off_topic_does_not_pollute_context():
     previo = "mi MT-07 necesita la revision"
-    resultado = app.triaje(previo, "dame una receta de paella")
+    resultado = triage.reglas(previo, "dame una receta de paella")
     assert resultado.tipo == "ajena" and resultado.texto == previo
     assert "solo atiendo" in resultado.mensaje.lower()
 
@@ -297,7 +297,7 @@ def test_chat_flow_with_fake_pipeline(monkeypatch, tmp_path):
     assert "Preparando" in pasos[1][0][2]["content"]
     final = pasos[-1]
     assert "borrador no vinculante" in final[0][2]["content"]
-    assert final[3] == {"texto": ""} and final[4].endswith(".json")
+    assert final[3] == app.NUEVA_CONVERSACION and final[4].endswith(".json")
     assert len(drafts.list_drafts(tmp_path)) == 1
 
 

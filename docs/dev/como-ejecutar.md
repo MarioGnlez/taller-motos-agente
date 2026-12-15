@@ -46,6 +46,8 @@ Los modelos `:free` de OpenRouter limitan las peticiones (del orden de 20 por mi
 | `REQUESTS_PER_MINUTE` | 12 | Cubo de fichas: espera en vez de fallar |
 | `DAILY_REQUEST_CAP` | 40 | Tope diario de peticiones reales (agente y juez); al alcanzarlo se lanza `BudgetExceeded` antes de llamar. Contador en `.cache/uso_diario.json`, se reinicia a las 00:00 UTC |
 | `LLM_CACHE` | true | Cache en disco de respuestas (`.cache/llm_cache.sqlite`). Un acierto no llama al modelo ni cuenta en el contador diario; se registra en el log y las trazas de Langfuse se siguen creando |
+| `TRIAGE_MODE` | auto | Triaje del chat. `auto`: reglas en lo evidente y una llamada pequena al modelo (max. 400 tokens, 1 reintento de 429) en lo ambiguo o incompleto; `siempre`: modelo en todo salvo lo ajeno claro; `reglas`: nunca llama al modelo |
+| `TRIAGE_MODEL` | el del agente | Modelo del triaje (opcional) |
 | `JUDGE_MODE` | auto | `auto`: C4 y C5 en codigo si el caso es claro y juez LLM si hay duda; `siempre`: juez siempre; `nunca`: sin juez (C4 y C5 quedan "no evaluado" en los casos dudosos) |
 | `CACHE_DIR` | `.cache` | Carpeta de la cache y del contador |
 

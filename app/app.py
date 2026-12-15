@@ -1,30 +1,25 @@
 """Interfaz Gradio: chat con el agente, panel del presupuesto, revision humana y borradores.
 
-La logica (triaje inicial, formato, decisiones, limite de uso) vive en funciones puras; los
+La logica (triaje en triage.py, formato, decisiones, limite de uso) vive en funciones puras; los
 componentes de Gradio solo las conectan.
 """
 
 import html
 import logging
-import re
 import time
 from collections import deque
-from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 import gradio as gr
 
-from taller_agent import drafts, tracing
+from taller_agent import drafts, tracing, triage
 from taller_agent.agent import ConfigError
 from taller_agent.config import DRAFTS_DIR, LABOR_RATE_EUR, VAT_RATE
-from taller_agent.context import analizar
 from taller_agent.limits import BudgetExceeded
-from taller_agent.models import CANONICAL
 from taller_agent.pipeline import AgentApiError, VerifiedResult, run_verified
 from taller_agent.ratelimit import DailyLimitReached
 from taller_agent.schemas import Estado, LineaPresupuesto, Presupuesto, TipoPeticion
-from taller_agent.scope import clasificar_peticion
 from taller_agent.tools import separar_lineas, suma_importes
 from taller_agent.verifier import CRITERIOS, estado_por_criterio
 
@@ -38,15 +33,13 @@ EJEMPLOS = [
     "Podeis pintarme el deposito de mi coche y cambiarle el aceite?",
 ]
 MAX_PETICIONES_POR_MINUTO = 3
+MAX_TURNOS_ESTADO = 8
+NUEVA_CONVERSACION = {"texto": "", "turnos": []}
 TABLA_PIEZAS = ["Ref", "Descripcion", "Cantidad", "Precio unitario", "Importe"]
 TABLA_MANO_OBRA = ["Operacion", "Horas", "Tarifa por hora", "Importe"]
 MENSAJE_ALCANCE = (
     "La peticion no corresponde al taller: solo se presupuestan mantenimiento, averias y "
     "piezas de motos."
-)
-MENSAJE_AJENA = (
-    "Lo siento, solo atiendo consultas sobre motos del taller: revisiones, averias, piezas y "
-    "presupuestos. Si tienes una moto que revisar, cuentame el modelo y que le pasa."
 )
 ETIQUETA_ESTADO = {
     Estado.PENDIENTE_REVISION: "Pendiente de revision en taller",
@@ -83,12 +76,6 @@ FILTROS = {
     "Editados": (Estado.EDITADO,),
     "Rechazados": (Estado.RECHAZADO,),
 }
-_MOTIVO = {
-    "mantenimiento": "revision de mantenimiento",
-    "averia": "una averia o sintoma",
-    "combinada": "revision y averia",
-}
-_SOLO_NUMERO = re.compile(r"\s*\d{1,3}(?:\.\d{3})+\s*|\s*\d{3,6}\s*")
 
 
 class RateLimiter:
@@ -130,62 +117,6 @@ def error_message(exc: Exception) -> str:
             f"Prueba con una peticion mas concreta. ({exc})"
         )
     return "Ha ocurrido un error inesperado al preparar el presupuesto. Vuelve a intentarlo."
-
-
-# --- Triaje inicial: se decide en codigo, sin gastar peticiones al modelo -------------------
-
-
-@dataclass(frozen=True)
-class Triaje:
-    tipo: str  # ajena, falta_modelo, falta_km, falta_motivo o listo
-    mensaje: str
-    texto: str  # peticion acumulada que se usara para la siguiente respuesta
-
-
-def _moto_texto(datos) -> str:
-    moto = datos.modelo_canonico or "tu moto"
-    extra = [str(datos.anio)] if datos.anio else []
-    if datos.km is not None:
-        extra.append(f"{datos.km} km")
-    return f"{moto} ({', '.join(extra)})" if extra else moto
-
-
-def triaje(previo: str, nuevo: str) -> Triaje:
-    """Decide la primera respuesta del chat uniendo el mensaje nuevo al texto acumulado."""
-    nuevo = nuevo.strip()
-    if not clasificar_peticion(nuevo).dentro:
-        return Triaje("ajena", MENSAJE_AJENA, previo)
-    if previo and _SOLO_NUMERO.fullmatch(nuevo) and analizar(previo).datos.km is None:
-        nuevo = f"{nuevo} km"
-    texto = f"{previo} {nuevo}".strip()
-    a = analizar(texto)
-    d = a.datos
-    if d.modelo_canonico is None:
-        modelos = [m for m in CANONICAL if d.marca and m.startswith(d.marca)] or CANONICAL
-        if d.marca:
-            intro = f"Has mencionado {d.marca}, pero no se de que modelo hablas."
-        else:
-            intro = "Para prepararte el presupuesto necesito saber de que moto se trata."
-        mensaje = f"{intro} Dime la marca y el modelo; trabajamos con: {', '.join(modelos)}."
-        return Triaje("falta_modelo", mensaje, texto)
-    if a.tipo in ("mantenimiento", "combinada") and d.km is None:
-        mensaje = (
-            f"Perfecto, {_moto_texto(d)}. Cuantos kilometros tiene? Los necesito para saber "
-            "que revision le toca."
-        )
-        return Triaje("falta_km", mensaje, texto)
-    if a.tipo == "otro":
-        mensaje = (
-            f"Vale, {_moto_texto(d)}. Que necesitas: una revision, ver una averia (cuentame "
-            "que sintoma notas) o el precio de alguna pieza?"
-        )
-        return Triaje("falta_motivo", mensaje, texto)
-    motivo = _MOTIVO.get(a.tipo) or "consulta de piezas: " + ", ".join(a.piezas)
-    mensaje = (
-        f"Si, te puedo ayudar. He entendido: {_moto_texto(d)}, motivo: {motivo}. "
-        "En unos instantes te preparo el presupuesto."
-    )
-    return Triaje("listo", mensaje, texto)
 
 
 # --- Presentacion del presupuesto -----------------------------------------------------------
@@ -459,7 +390,11 @@ def drafts_table(directorio: Path | None = None, filtro: str = "Todos") -> list[
     ]
 
 
-def build_app(limiter: RateLimiter | None = None, directorio: Path | None = None) -> gr.Blocks:
+def build_app(
+    limiter: RateLimiter | None = None,
+    directorio: Path | None = None,
+    triage_llm: triage.TriajeLLM | None = None,
+) -> gr.Blocks:
     limiter = limiter or RateLimiter()
     folder = directorio or DRAFTS_DIR
 
@@ -485,7 +420,7 @@ def build_app(limiter: RateLimiter | None = None, directorio: Path | None = None
             "# Taller Motos Bahia\nCuentanos que necesita tu moto y te preparamos un borrador de "
             "presupuesto. Siempre lo revisa un mecanico antes de confirmarse."
         )
-        conv = gr.State({"texto": ""})
+        conv = gr.State(NUEVA_CONVERSACION)
         path_state = gr.State(None)
         with gr.Row(equal_height=False):
             with gr.Column(scale=5):
@@ -585,11 +520,21 @@ def build_app(limiter: RateLimiter | None = None, directorio: Path | None = None
                 yield list(historial), "", gr.skip(), estado, *sin_cambios
                 return
             historial.append({"role": "user", "content": mensaje})
-            decision = triaje(estado["texto"], mensaje)
-            estado = {"texto": decision.texto}
-            historial.append({"role": "assistant", "content": decision.mensaje})
+            previo, turnos = estado.get("texto", ""), estado.get("turnos", [])
+            decision = triage.sin_modelo(previo, mensaje)
+            if decision is None:
+                # La llamada al modelo tarda: se muestra que el asistente esta leyendo.
+                historial.append({"role": "assistant", "content": "Leyendo tu mensaje..."})
+                yield list(historial), "", gr.update(interactive=False), estado, *sin_cambios
+                decision = triage.con_modelo(previo, turnos, mensaje, triage_llm)
+                historial[-1] = {"role": "assistant", "content": decision.mensaje}
+            else:
+                historial.append({"role": "assistant", "content": decision.mensaje})
+            if decision.tipo != "ajena":
+                turnos = [*turnos, *historial[-2:]][-MAX_TURNOS_ESTADO:]
+            estado = {"texto": decision.texto, "turnos": turnos}
             if decision.tipo != "listo":
-                yield list(historial), "", gr.skip(), estado, *sin_cambios
+                yield list(historial), "", gr.update(interactive=True), estado, *sin_cambios
                 return
             yield list(historial), "", gr.update(interactive=False), estado, *sin_cambios
             historial.append(
@@ -610,7 +555,7 @@ def build_app(limiter: RateLimiter | None = None, directorio: Path | None = None
                 list(historial),
                 "",
                 gr.update(interactive=True),
-                {"texto": ""},
+                NUEVA_CONVERSACION,
                 str(path),
                 *view(presupuesto, meta),
                 *buttons(True),
@@ -626,7 +571,7 @@ def build_app(limiter: RateLimiter | None = None, directorio: Path | None = None
         )
 
         def on_new():
-            return [], "", {"texto": ""}, None, *empty_view, *buttons(False), ""
+            return [], "", NUEVA_CONVERSACION, None, *empty_view, *buttons(False), ""
 
         nueva.click(on_new, None, [chatbot, texto, conv, *panel])
 

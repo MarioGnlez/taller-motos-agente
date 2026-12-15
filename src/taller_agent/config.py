@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     cache_dir: Path = CACHE_DIR
     # auto: el juez LLM solo cuando C4/C5 no se pueden resolver en codigo; siempre; nunca.
     judge_mode: Literal["auto", "siempre", "nunca"] = "auto"
+    # auto: reglas en lo evidente y una llamada pequena al modelo en lo ambiguo; siempre; reglas.
+    triage_mode: Literal["auto", "siempre", "reglas"] = "auto"
+    triage_model: str = ""
     # Evaluacion por lotes (evals/run_eval.py). El precio es una mezcla conservadora de
     # entrada y salida por millon de tokens; ajustalo al modelo real.
     eval_price_per_mtok_usd: float = 3.0
