@@ -6,7 +6,13 @@ Los precios, referencias, tiempos e intervalos de mantenimiento de `data/` son i
 
 Documento de entrega: [docs/memoria.md](docs/memoria.md). Alcance del encargo: [PLAN.md](PLAN.md).
 
-**Video de demostracion (1 min 38 s):** [docs/video/demo.webm](docs/video/demo.webm). Muestra una peticion combinada (revision a 12 000 km y ruido al frenar), el rechazo de una peticion ajena y la revision en la vista de taller.
+## Video de demostracion (1 min 38 s)
+
+[![Ver el video de la demo](docs/img/vista_cliente.png)](docs/video/demo.webm)
+
+**[Ver el video](docs/video/demo.webm)** (al abrirlo, GitHub lo reproduce en la propia pagina; si no, pulsa "Download raw file"). Muestra una peticion combinada (revision a 12 000 km y ruido al frenar) escrita letra a letra, el rechazo de una peticion ajena a las motos y la revision del borrador en la vista de taller con su veredicto C1-C6.
+
+Capturas de las dos vistas:
 
 | Vista de cliente | Vista de taller |
 |---|---|
