@@ -161,6 +161,15 @@ def _fetch_remaining(settings: Settings) -> float | None:
         ) from None
 
 
+def _only_free_models(settings: Settings) -> bool:
+    """True si todos los modelos configurados son gratuitos y no consumen saldo."""
+    models = [
+        settings.openrouter_model,
+        settings.openrouter_judge_model or settings.openrouter_model,
+    ]
+    return all(m.endswith(":free") or m == "openrouter/free" for m in models)
+
+
 def check_key_balance() -> float | None:
     """Consulta el saldo de la clave en OpenRouter (gratis) y lo guarda unos minutos.
 
@@ -176,6 +185,9 @@ def check_key_balance() -> float | None:
         return None
     if not settings.openrouter_api_key:
         raise BudgetExceeded("Falta OPENROUTER_API_KEY: no se puede comprobar el saldo.")
+    if _only_free_models(settings):
+        logger.info("Solo hay modelos gratuitos configurados: no se comprueba el saldo.")
+        return None
     now = time.monotonic()
     if _balance_cache and now - _balance_cache[0] < BALANCE_TTL_S:
         remaining = _balance_cache[1]

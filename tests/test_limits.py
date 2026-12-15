@@ -117,6 +117,21 @@ def test_balance_low_blocks(monkeypatch, settings):
         check_key_balance()
 
 
+def test_balance_is_skipped_with_only_free_models(monkeypatch, settings):
+    settings.openrouter_model = "google/gemma-4-31b-it:free"
+    settings.openrouter_judge_model = "openrouter/free"
+    _mock_get(monkeypatch, payload={"data": {"limit_remaining": 0}})
+    assert check_key_balance() is None
+
+
+def test_balance_is_checked_if_the_judge_is_paid(monkeypatch, settings):
+    settings.openrouter_model = "google/gemma-4-31b-it:free"
+    settings.openrouter_judge_model = "anthropic/claude-haiku-5.5"
+    _mock_get(monkeypatch, payload={"data": {"limit_remaining": 0}})
+    with pytest.raises(BudgetExceeded, match="Saldo insuficiente"):
+        check_key_balance()
+
+
 def test_balance_without_limit_is_allowed(monkeypatch, settings):
     _mock_get(monkeypatch, payload={"data": {"limit_remaining": None}})
     assert check_key_balance() is None
