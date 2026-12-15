@@ -1,0 +1,136 @@
+{
+  "id": "e09",
+  "version": "v1",
+  "tipo": "mantenimiento",
+  "modelo": "Yamaha TMAX 560",
+  "trampa": null,
+  "peticion": "Estimado taller: la Yamaha TMAX 560 de mi propiedad ha alcanzado los 20000 km. Solicito presupuesto para la revision correspondiente.",
+  "aprobado": true,
+  "n_intentos": 2,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": false,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "no evaluado",
+        "C5": "no evaluado",
+        "C6": "falla"
+      },
+      "fallos": [
+        {
+          "criterio": "C6",
+          "detalle": "Formato incompleto: hay lineas pero fuentes esta vacio: cita el fichero y la seccion del manual.",
+          "correccion": "Rellena esos campos en el borrador."
+        }
+      ],
+      "trace_id": "b433801d8b60010ef7c6e8f67762651b"
+    },
+    {
+      "numero": 2,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "5e822daad72deaa37b681bf5f3345f54"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Yamaha",
+      "modelo": "TMAX 560",
+      "anio": null,
+      "km": 20000
+    },
+    "tipo_peticion": "mantenimiento",
+    "lineas": [
+      {
+        "descripcion": "cambio de aceite y filtro",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      },
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "revision de suspension",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "revision de bateria",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "Filtro de aceite para MT-07 y TMAX 560",
+        "ref": "FIL-ACE-001",
+        "cantidad": 1,
+        "precio_unitario": "6.50",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Aceite motor 10W-40 sintetico 4 L",
+        "ref": "ACE-MOT-004",
+        "cantidad": 1,
+        "precio_unitario": "32.90",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "135.40",
+    "iva": "28.43",
+    "total": "163.83",
+    "observaciones": [
+      "Falta el anio del modelo; se confirmara en la revision presencial.",
+      "No se incluyen cambio de bujias (toca en 12000 y 24000 km) ni cambio de liquido refrigerante (hasta 24000 km)."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "yamaha-tmax-560.md#Mantenimiento por kilometraje > 18000 km"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "cambio de aceite y filtro",
+      "revision de frenos",
+      "revision de suspension",
+      "revision de bateria"
+    ],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 15255,
+  "segundos": 14.26,
+  "coste_usd": 0.003051,
+  "trace_id": "5e822daad72deaa37b681bf5f3345f54"
+}

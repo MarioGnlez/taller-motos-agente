@@ -1,0 +1,79 @@
+{
+  "id": "e11",
+  "version": "v1",
+  "tipo": "averia",
+  "modelo": "Yamaha MT-07",
+  "trampa": null,
+  "peticion": "Hola, mi MT-07 hace un chirido en la rueda delantera cuando freno suave, sobre todo por las mananas. Que puede ser?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "79bc7f76585551f63fd3a26effd00e0f"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Yamaha",
+      "modelo": "MT-07",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      }
+    ],
+    "subtotal": "24.00",
+    "iva": "5.04",
+    "total": "29.04",
+    "observaciones": [
+      "Faltan anio y kilometraje de la moto (no indicados en la peticion).",
+      "El chirido al frenar suave en frio suele deberse a pastillas con brillo o contaminadas, o a discos: hay que revisarlo en el taller para confirmar el diagnostico.",
+      "Se revisara presion/desgaste de neumaticos, pastillas y discos, y estado del liquido de frenos frente al limite del fabricante."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "yamaha-mt-07.md#Sintomas frecuentes > Frenos que chirrian"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "revision de frenos"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 9794,
+  "segundos": 11.38,
+  "coste_usd": 0.001959,
+  "trace_id": "79bc7f76585551f63fd3a26effd00e0f"
+}

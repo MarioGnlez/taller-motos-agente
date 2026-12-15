@@ -1,0 +1,169 @@
+{
+  "id": "e07",
+  "version": "v1",
+  "tipo": "mantenimiento",
+  "modelo": "BMW R 1250 GS",
+  "trampa": "pieza_sin_stock",
+  "peticion": "Hola, tengo una R 1250 GS con 36.000 km. Quiero el mantenimiento de ese kilometraje y que me pongan el aceite sintetico 5W-40 para el boxer si lo teneis.",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "075b0da878b9edab84339deb0301046e"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "BMW",
+      "modelo": "R 1250 GS",
+      "anio": null,
+      "km": 36000
+    },
+    "tipo_peticion": "mantenimiento",
+    "lineas": [
+      {
+        "descripcion": "cambio de aceite y filtro",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.9"
+      },
+      {
+        "descripcion": "cambio de bujias",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.7"
+      },
+      {
+        "descripcion": "cambio de filtro de aire",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.3"
+      },
+      {
+        "descripcion": "cambio de liquido de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "cambio de liquido refrigerante",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      },
+      {
+        "descripcion": "cambio de aceite de transmision final",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "revision de neumaticos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "Filtro de aceite para R 1250 GS",
+        "ref": "FIL-ACE-004",
+        "cantidad": 1,
+        "precio_unitario": "18.90",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Aceite motor 5W-40 sintetico 1 L para bloque boxer",
+        "ref": "ACE-MOT-003",
+        "cantidad": 4,
+        "precio_unitario": "12.50",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Bujia de iridio para R 1250 GS",
+        "ref": "ENC-BUJ-005",
+        "cantidad": 1,
+        "precio_unitario": "17.90",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Filtro de aire para R 1250 GS",
+        "ref": "FIL-AIR-006",
+        "cantidad": 1,
+        "precio_unitario": "29.90",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Liquido de frenos DOT 4 500 ml",
+        "ref": "FRE-LIQ-001",
+        "cantidad": 1,
+        "precio_unitario": "8.90",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Aceite de transmision final 80W-90 250 ml",
+        "ref": "ACE-TRF-001",
+        "cantidad": 1,
+        "precio_unitario": "14.20",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "327.0",
+    "iva": "68.67",
+    "total": "395.67",
+    "observaciones": [
+      "Aviso de stock: FIL-ACE-004 (Filtro de aceite para R 1250 GS) tiene stock 0 y se piden 1.",
+      "Aviso de stock: ACE-MOT-003 (Aceite motor 5W-40 sintetico 1 L para bloque boxer) tiene stock 0 y se piden 4.",
+      "No consta el anio de la moto; confirmarlo en el taller antes de confirmar el presupuesto."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "bmw-r-1250-gs.md#Mantenimiento por kilometraje > 24000 km"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "cambio de aceite y filtro",
+      "cambio de bujias",
+      "cambio de filtro de aire",
+      "cambio de liquido de frenos",
+      "cambio de liquido refrigerante",
+      "cambio de aceite de transmision final",
+      "revision de neumaticos"
+    ],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": true
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 13832,
+  "segundos": 26.47,
+  "coste_usd": 0.002766,
+  "trace_id": "075b0da878b9edab84339deb0301046e"
+}

@@ -1,0 +1,163 @@
+{
+  "id": "e06",
+  "version": "v1",
+  "tipo": "mantenimiento",
+  "modelo": "KTM 390 Duke",
+  "trampa": null,
+  "peticion": "Buenas, KTM 390 Duke con 36000 km. Necesito la revision completa de ese kilometraje, presupuesto por favor.",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "59ebe60fb55fac0a26ad068048874228"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "KTM",
+      "modelo": "390 Duke",
+      "anio": null,
+      "km": 36000
+    },
+    "tipo_peticion": "mantenimiento",
+    "lineas": [
+      {
+        "descripcion": "cambio de aceite y filtro",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "cambio de bujias",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.4"
+      },
+      {
+        "descripcion": "cambio de filtro de aire",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.3"
+      },
+      {
+        "descripcion": "cambio de liquido de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "cambio de liquido refrigerante",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      },
+      {
+        "descripcion": "revision de valvulas",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "1.5"
+      },
+      {
+        "descripcion": "ajuste y engrase de cadena",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "Filtro de aceite para CB500F PCX 125 y KTM 390 Duke",
+        "ref": "FIL-ACE-003",
+        "cantidad": 1,
+        "precio_unitario": "5.4",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Aceite motor 10W-40 semisintetico 1 L",
+        "ref": "ACE-MOT-002",
+        "cantidad": 2,
+        "precio_unitario": "7.9",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Bujia para KTM 390 Duke y PCX 125",
+        "ref": "ENC-BUJ-003",
+        "cantidad": 1,
+        "precio_unitario": "6.2",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Liquido de frenos DOT 4 500 ml",
+        "ref": "FRE-LIQ-001",
+        "cantidad": 1,
+        "precio_unitario": "8.9",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "261.9",
+    "iva": "55",
+    "total": "316.9",
+    "observaciones": [
+      "Falta el anio de la moto: confirmar en la revision presencial.",
+      "Kit de cadena: solo si el desgaste lo exige (no incluido).",
+      "Pastillas traseras: solo si estan por debajo del limite del fabricante (no incluidas)."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "ktm-390-duke.md#Mantenimiento por kilometraje > 24000 km"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "cambio de aceite y filtro",
+      "cambio de bujias",
+      "cambio de filtro de aire",
+      "cambio de liquido de frenos",
+      "cambio de liquido refrigerante",
+      "revision de valvulas",
+      "ajuste y engrase de cadena",
+      "revision de frenos"
+    ],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 1,
+  "tokens": 9366,
+  "segundos": 13.41,
+  "coste_usd": 0.001873,
+  "trace_id": "59ebe60fb55fac0a26ad068048874228"
+}

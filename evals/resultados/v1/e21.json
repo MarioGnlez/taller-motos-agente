@@ -1,0 +1,77 @@
+{
+  "id": "e21",
+  "version": "v1",
+  "tipo": "pieza",
+  "modelo": "Honda CB500F",
+  "trampa": null,
+  "peticion": "Buenos dias, quisiera saber si tienen pastillas de freno delanteras para una Honda CB500F y cuanto cuestan sin IVA.",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "75c98db84979d420ccce2eb16eba5116"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Honda",
+      "modelo": "CB500F",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "consulta_pieza",
+    "lineas": [
+      {
+        "descripcion": "Pastillas delanteras sinterizadas",
+        "ref": "FRE-PAS-001",
+        "cantidad": 1,
+        "precio_unitario": "24.9",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "24.9",
+    "iva": "5.23",
+    "total": "30.13",
+    "observaciones": [
+      "Precio sin IVA de la pieza: 24,90 € (IVA 5,23 €; total 30,13 €).",
+      "Disponibilidad: 14 unidades en stock.",
+      "No constan anio ni kilometraje de la moto; conviene confirmarlo en el taller para asegurar la compatibilidad exacta."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "Catalogo de piezas del taller: referencia FRE-PAS-001 (pastillas delanteras sinterizadas, compatibles con Honda CB500F)"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 1,
+  "tokens": 8832,
+  "segundos": 14.86,
+  "coste_usd": 0.001766,
+  "trace_id": "75c98db84979d420ccce2eb16eba5116"
+}

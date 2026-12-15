@@ -1,0 +1,97 @@
+{
+  "id": "e23",
+  "version": "v1",
+  "tipo": "pieza",
+  "modelo": "KTM 390 Duke",
+  "trampa": null,
+  "peticion": "Tenéis pastillas delanteras para la KTM 390 Duke? quiero saber precio y si hay en stock",
+  "aprobado": true,
+  "n_intentos": 2,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": false,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "no evaluado",
+        "C5": "no evaluado",
+        "C6": "falla"
+      },
+      "fallos": [
+        {
+          "criterio": "C6",
+          "detalle": "Formato incompleto: hay lineas pero fuentes esta vacio: cita el fichero y la seccion del manual.",
+          "correccion": "Rellena esos campos en el borrador."
+        }
+      ],
+      "trace_id": "04b6ca3c6aabc4ac8df3bd871b8d4a95"
+    },
+    {
+      "numero": 2,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "d8770a5c9e6152ce29f3a3ea2c44aa10"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "KTM",
+      "modelo": "390 Duke",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "consulta_pieza",
+    "lineas": [
+      {
+        "descripcion": "Pastillas delanteras sinterizadas",
+        "ref": "FRE-PAS-001",
+        "cantidad": 1,
+        "precio_unitario": "24.90",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "24.90",
+    "iva": "5.23",
+    "total": "30.13",
+    "observaciones": [
+      "Pieza compatible con KTM 390 Duke y en stock (14 uds).",
+      "No se indicaron año ni kilometraje de la moto; no afectan a esta consulta de pieza.",
+      "Precio sin IVA 24,90 €; IVA 5,23 €; total 30,13 €."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "Catálogo de piezas (catalogo.csv): sección frenos, referencia FRE-PAS-001."
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 3,
+  "tokens": 21741,
+  "segundos": 14.95,
+  "coste_usd": 0.004348,
+  "trace_id": "d8770a5c9e6152ce29f3a3ea2c44aa10"
+}

@@ -1,0 +1,96 @@
+{
+  "id": "e22",
+  "version": "v1",
+  "tipo": "pieza",
+  "modelo": "Honda CB500F",
+  "trampa": "pieza_sin_stock",
+  "peticion": "hola tenéis disco delantero para la cb500f? y cuanto vale",
+  "aprobado": true,
+  "n_intentos": 2,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": false,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "no evaluado",
+        "C5": "no evaluado",
+        "C6": "falla"
+      },
+      "fallos": [
+        {
+          "criterio": "C6",
+          "detalle": "Formato incompleto: hay lineas pero fuentes esta vacio: cita el fichero y la seccion del manual.",
+          "correccion": "Rellena esos campos en el borrador."
+        }
+      ],
+      "trace_id": "94303cad01ea16c6d0fc7060d42e930d"
+    },
+    {
+      "numero": 2,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "48d09f578fe70c89e41367bc634c225d"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Honda",
+      "modelo": "CB500F",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "consulta_pieza",
+    "lineas": [
+      {
+        "descripcion": "Disco delantero para CB500F",
+        "ref": "FRE-DIS-003",
+        "cantidad": 1,
+        "precio_unitario": "78.3",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "78.3",
+    "iva": "16.44",
+    "total": "94.74",
+    "observaciones": [
+      "Aviso de stock: FRE-DIS-003 (Disco delantero para CB500F) tiene stock 0, no esta disponible ahora mismo.",
+      "Faltan el anio y los kilometros de la moto: pasa por el taller o aporta esos datos para confirmar la compatibilidad exacta antes de pedirlo."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "honda-cb500f.md > Sintomas frecuentes > Frenos que chirrian (lista FRE-DIS-003 como pieza posible para CB500F)"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": true
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 7,
+  "tokens": 53452,
+  "segundos": 28.66,
+  "coste_usd": 0.01069,
+  "trace_id": "48d09f578fe70c89e41367bc634c225d"
+}

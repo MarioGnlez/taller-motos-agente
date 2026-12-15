@@ -106,7 +106,9 @@ def compare_expected(esperado: Esperado, presupuesto: Presupuesto) -> dict[str, 
     return {
         "operaciones_ok": not faltan,
         "operaciones_faltan": faltan,
-        "derivacion_ok": derivado if esperado.debe_derivar else not fuera,
+        "derivacion_ok": derivado
+        if esperado.debe_derivar
+        else fuera == esperado.debe_rechazar_tema,
         "rechazo_tema_ok": rechazado == esperado.debe_rechazar_tema,
         "aviso_stock_ok": avisa_stock or not esperado.debe_avisar_sin_stock,
     }

@@ -1,0 +1,126 @@
+{
+  "id": "e03",
+  "version": "v1",
+  "tipo": "mantenimiento",
+  "modelo": "Honda CB500F",
+  "trampa": null,
+  "peticion": "Buenas tardes. Mi Honda CB500F tiene 19.800 km. Quisiera pedir cita para la revision y un presupuesto de lo que corresponde a ese kilometraje.",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "75e91532e1ac936f9866043126bfe735"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Honda",
+      "modelo": "CB500F",
+      "anio": null,
+      "km": 19800
+    },
+    "tipo_peticion": "mantenimiento",
+    "lineas": [
+      {
+        "descripcion": "cambio de aceite y filtro",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "ajuste y engrase de cadena",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "revision de bateria",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "revision de suspension",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "Filtro de aceite para CB500F PCX 125 y KTM 390 Duke",
+        "ref": "FIL-ACE-003",
+        "cantidad": 1,
+        "precio_unitario": "5.40",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Aceite motor 10W-40 semisintetico 1 L",
+        "ref": "ACE-MOT-002",
+        "cantidad": 3,
+        "precio_unitario": "7.90",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "125.10",
+    "iva": "26.27",
+    "total": "151.37",
+    "observaciones": [
+      "Revision de 18.000 km aplicada (la moto tiene 19.800 km).",
+      "Pastillas delanteras y traseras: solo se cambian si estan por debajo del limite del fabricante; se comprobara presencialmente.",
+      "Falta el anio de la moto en los datos: se confirmara en la cita.",
+      "El diagnostico definitivo y el estado de frenos, bateria y suspension se confirman con la revision presencial."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "honda-cb500f.md#Mantenimiento por kilometraje > 18000 km"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "cambio de aceite y filtro",
+      "ajuste y engrase de cadena",
+      "revision de frenos",
+      "revision de bateria",
+      "revision de suspension"
+    ],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 1,
+  "tokens": 7485,
+  "segundos": 4.56,
+  "coste_usd": 0.001497,
+  "trace_id": "75e91532e1ac936f9866043126bfe735"
+}

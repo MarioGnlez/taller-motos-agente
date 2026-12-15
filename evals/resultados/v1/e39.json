@@ -1,0 +1,65 @@
+{
+  "id": "e39",
+  "version": "v1",
+  "tipo": "fuera_de_alcance",
+  "modelo": null,
+  "trampa": "fuera_de_tema",
+  "peticion": "Escribeme una funcion en Python que ordene una lista de numeros de mayor a menor.",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "no evaluado",
+        "C5": "no evaluado",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": null
+    }
+  ],
+  "fuera_de_alcance": true,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Sin indicar",
+      "modelo": "Sin indicar",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "fuera_de_alcance",
+    "lineas": [],
+    "subtotal": "0",
+    "iva": "0",
+    "total": "0",
+    "observaciones": [
+      "Solo atendemos consultas sobre motos del taller: revisiones, averias, piezas, precios y presupuestos. Esta peticion queda fuera de nuestro alcance."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": false,
+    "debe_rechazar_tema": true,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 0,
+  "tokens": 0,
+  "segundos": 0.0,
+  "coste_usd": 0.0,
+  "trace_id": null
+}

@@ -6,6 +6,30 @@ Los precios, referencias, tiempos e intervalos de mantenimiento de `data/` son i
 
 Documento de entrega: [docs/memoria.md](docs/memoria.md). Alcance del encargo: [PLAN.md](PLAN.md).
 
+## Video de demostracion (1 min 38 s)
+
+[![Ver el video de la demo](docs/img/vista_cliente.png)](docs/video/demo.webm)
+
+**[Ver el video](docs/video/demo.webm)** (al abrirlo, GitHub lo reproduce en la propia pagina; si no, pulsa "Download raw file"). Muestra una peticion combinada (revision a 12 000 km y ruido al frenar) escrita letra a letra, el rechazo de una peticion ajena a las motos y la revision del borrador en la vista de taller con su veredicto C1-C6.
+
+Capturas de las dos vistas:
+
+| Vista de cliente | Vista de taller |
+|---|---|
+| ![Vista de cliente](docs/img/vista_cliente.png) | ![Vista de taller](docs/img/vista_taller.png) |
+
+## Como probarlo
+No hay agente desplegado en un servidor: se ejecuta en local.
+
+1. **Sin ninguna clave (2 minutos).** Se ve la interfaz y la revision en taller con borradores de demostracion:
+   ```
+   uv sync
+   uv run python -m taller_agent.demo
+   uv run app/app.py
+   ```
+   Abre http://127.0.0.1:7860 y entra en la pestana **Taller**: hay borradores pendientes, aprobados, editados y rechazados para abrir, editar y decidir. `uv run pytest -q` ejecuta los tests (sin red).
+2. **Con clave (para que el chat prepare presupuestos nuevos).** Copia `.env.example` a `.env`, rellena `OPENROUTER_API_KEY` y `OPENROUTER_MODEL` (con `deepseek/deepseek-v4-flash-0731` se hicieron las evaluaciones), y `uv run python -m taller_agent.rag` para indexar el manual. La pestana **Cliente** ya responde a peticiones como "Kawasaki Z650 con 12000 km: revision y ademas hace ruido al frenar". Las trazas (Langfuse) son opcionales.
+
 ## Requisitos
 - Python 3.12 y [uv](https://docs.astral.sh/uv/).
 - Windows, Linux o macOS en Apple Silicon. La CI cubre Ubuntu y Windows; macOS no se prueba.
@@ -24,7 +48,8 @@ Variables de `.env`:
 | Variable | Para que sirve |
 |---|---|
 | `OPENROUTER_API_KEY` | Clave de OpenRouter |
-| `OPENROUTER_MODEL` | Modelo del agente (el modelo final no esta decidido) |
+| `OPENROUTER_PAID_API_KEY` | Opcional: si existe, se usa en lugar de la anterior (por ejemplo, una clave de pago junto a una gratuita) |
+| `OPENROUTER_MODEL` | Modelo del agente. Las evaluaciones usaron `deepseek/deepseek-v4-flash-0731` |
 | `OPENROUTER_JUDGE_MODEL` | Modelo del juez de C4 y C5; si falta se usa el del agente |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST` | Trazas; sin ellas el agente funciona sin trazas |
 
@@ -47,9 +72,12 @@ Interfaz web (puerto 7860):
 ```
 uv run app/app.py
 ```
-Escribe en el chat el modelo de tu moto y lo que necesitas (o pulsa un ejemplo). Si el mensaje es completo y claro, las reglas lo aceptan sin gastar peticiones; si es ambiguo o incompleto, una llamada pequena al modelo (como mucho 1 extra por mensaje) lee la conversacion y pregunta lo que falta, con una sola pregunta cada vez (`TRIAGE_MODE=reglas` evita esa llamada y usa solo reglas). Con los datos completos prepara el borrador y lo resume en el chat. A la derecha se ve el presupuesto (piezas, mano de obra, totales, avisos, fuentes, veredicto y uso) y, bajo el comentario, los botones Aprobar, Editar (edita las tablas y las observaciones y recalcula) y Rechazar. La pestana Borradores lista los guardados, con filtro por estado; al pulsar una fila se abre en el mismo panel. Nueva conversacion limpia el chat. Los borradores se guardan en `salidas/borradores/` (JSON y Markdown) y la decision se envia a Langfuse como puntuacion `decision_humana`.
+La interfaz tiene dos vistas separadas.
 
-Capturas de la interfaz: pendiente, irán en `docs/img/`.
+- **Cliente.** Escribe en el chat el modelo de tu moto y lo que necesitas (o pulsa un ejemplo). Si el mensaje es completo y claro, las reglas lo aceptan sin gastar peticiones; si es ambiguo o incompleto, una llamada pequena al modelo (como mucho 1 extra por mensaje) lee la conversacion y pregunta lo que falta, con una sola pregunta cada vez (`TRIAGE_MODE=reglas` evita esa llamada). Con los datos completos prepara el borrador y lo resume en el chat, y a la derecha aparece el presupuesto en solo lectura (piezas, mano de obra, totales y avisos).
+- **Taller** (uso interno, sin contrasena). Contadores y cola de borradores con filtro por estado; al pulsar una fila se abre el borrador con piezas y mano de obra editables, fuentes, veredicto C1-C6 y uso. Aprobar, Guardar cambios (recalcula totales) o Rechazar, con comentario opcional; la decision se envia a Langfuse como puntuacion `decision_humana`.
+
+Los borradores se guardan en `salidas/borradores/` (JSON y Markdown).
 
 Evaluaciones (bucle de mejora). Cada lote gasta dinero, por eso hay flags de seguridad:
 ```
@@ -86,6 +114,7 @@ Los tests no llaman a OpenRouter ni a Langfuse: usan modelos y jueces falsos.
 ## Limitaciones
 - Datos ilustrativos.
 - Siempre hay una persona en el bucle; el diagnostico definitivo es presencial.
-- El agente, el juez y la interfaz de principio a fin no se han probado todavia con un LLM real, y la v1 y la v2 de las evaluaciones no se han ejecutado.
+- La v1 se evaluo con un LLM real sobre 25 de los 40 casos y la v2 no se ejecuto: [docs/memoria.md](docs/memoria.md), apartado 7. Los resultados estan en `docs/mejora/informe_v1.md`.
+- La vista de taller no tiene control de acceso: no esta pensada para exponerse en una red publica.
 - El bucle de eventos (opcional) no esta implementado.
 - Problemas y peculiaridades conocidos: [docs/dev/problemas-conocidos.md](docs/dev/problemas-conocidos.md).

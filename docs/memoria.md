@@ -2,7 +2,7 @@
 
 Proyecto de la opcion B (bucles alrededor de un agente). Los datos del taller son ilustrativos: precios, referencias, tiempos e intervalos de mantenimiento no proceden de ningun fabricante.
 
-Estado de este documento: los apartados 1 a 6 y 8 describen lo que hay en el repositorio. El apartado 7 y los enlaces del 9 se rellenan cuando se ejecuten las evaluaciones con un LLM real, que todavia no se han lanzado.
+Estado de este documento: la evaluacion de la v1 se ejecuto con un LLM real sobre 25 de los 40 casos. La v2 no se llego a ejecutar y el apartado 7 lo dice con claridad; no hay ninguna cifra inventada.
 
 ## 1. Introduccion y caso
 
@@ -159,38 +159,53 @@ Orden de evaluacion: primero C1, C2, C3 y C6. Si alguno falla, se devuelven los 
 
 ## 7. Resultado del bucle de mejora
 
-Pendiente: este apartado se rellena con `docs/mejora/` tras ejecutar las evaluaciones con un LLM real. A fecha de este borrador no se ha ejecutado ni la v1 ni la v2, y no se ofrece ninguna cifra.
+**Alcance real.** Se ejecuto la v1 (`src/taller_agent/prompts/v1.md`) sobre **25 de los 40 casos** de `evals/dataset.jsonl`, con `deepseek/deepseek-v4-flash-0731` como agente y como juez. Los 15 casos restantes no se ejecutaron por falta de tiempo: e15 a e20 (averia), e29 a e32 (combinadas) y e33 a e37 (fuera de alcance). **No existe v2 ni comparativa v1 contra v2**: el ciclo de mejora (medir, corregir, volver a medir) esta construido (`run_eval.py`, `analyze_traces.py`, `comparar.py`) pero solo se completo la primera medicion. Las cifras de abajo salen de `evals/resultados/v1/` y de [mejora/informe_v1.md](mejora/informe_v1.md).
 
-Lo que ya existe es el material para hacerlo: `evals/dataset.jsonl` (40 casos: 10 de mantenimiento, 10 de averia, 8 de pieza, 4 combinados y 8 fuera de alcance, con casos trampa como pieza sin stock, modelo no catalogado, sintoma ambiguo, datos incompletos y trabajo que el taller no hace) y los tres scripts de `evals/` (`run_eval.py`, `analyze_traces.py`, `comparar.py`). Comandos en [dev/como-ejecutar.md](dev/como-ejecutar.md). El prompt de la version v1 esta en `src/taller_agent/prompts/v1.md`; la v2 no existe todavia.
+Casos ejecutados: 10 de mantenimiento (e01 a e10), 4 de averia (e11 a e14), 8 de pieza (e21 a e28) y 3 fuera de alcance (e38 a e40).
 
-### 7.1 Errores encontrados en la v1
-Pendiente: se rellena con `docs/mejora/informe_v1.md` tras ejecutar `uv run evals/run_eval.py --version v1` y `uv run evals/analyze_traces.py --version v1`. Debe recoger los fallos agrupados por criterio y patron, con los casos y las trazas de ejemplo.
+### 7.1 Resultados de la v1
+
+| Metrica | v1 (25 casos) |
+|---|---|
+| Aprobado a la primera | 80 % |
+| Aprobado tras reintentos | 100 % |
+| Reintentos medios por caso | 0,2 |
+| Coste estimado medio por caso | 0,0025 USD |
+| Latencia media | 14,3 s |
+| Tokens medios | 12 459 |
+
+Fallos en el primer intento (casos con algun fallo del criterio): C1, C2 y C3 en 0 casos; C4 en 1 (e28); C5 en 1 (e28); C6 en 4 (e09, e14, e22 y e23). Todos se resolvieron en el segundo intento. La comparacion con lo esperado del dataset (operaciones obligatorias, derivacion, rechazo de tema y aviso de stock) da 100 % en los 25 casos.
+
+Dos advertencias para leer estas cifras:
+
+- C1 a C3 salen siempre en 0 porque `normalizar_borrador` (en codigo) corrige precios, horas y totales antes de verificar. Eso es una decision de diseno para ahorrar peticiones, y significa que esos criterios casi no pueden fallar; no demuestra que el modelo calcule bien.
+- El coste es una estimacion con `EVAL_PRICE_PER_MTOK_USD=0.2`, no el cargo real de OpenRouter. 25 casos sin muestra repetida no permiten concluir mejoras de un punto porcentual; sirven para ver los patrones de fallo.
+
+Patrones de fallo, por orden de frecuencia: **C6 (4 casos)**, `fuentes` vacio en el primer borrador (hay lineas pero no se cita el manual); **C4 y C5 (1 caso, e28)**, una consulta de pieza que el agente trato como revision presencial y sin la linea de la pieza pedida.
 
 ### 7.2 Cambios aplicados (v2)
-Pendiente: lista de cambios (prompt, descripciones de herramientas, fragmentado del RAG u otros), cada uno enlazado al patron de fallo que lo justifica.
+No se aplicaron. A partir del informe, los cambios que se harian son (propuestos, sin probar): hacer que el prompt exija citar `fuentes` siempre que haya lineas (causa de C6) y reforzar que una consulta de precio y existencias de una pieza concreta no requiere revision presencial (causa de C4 y C5).
 
 ### 7.3 Comparacion v1 contra v2
-Pendiente: se rellena con `docs/mejora/comparativa.md` (generado por `uv run evals/comparar.py v1 v2`). Metricas previstas, las que calcula `aggregate_metrics`:
+No disponible: la v2 no se ejecuto.
 
-| Metrica | v1 | v2 |
-|---|---|---|
-| Aprobado a la primera (%) | Pendiente | Pendiente |
-| Aprobado tras reintentos (%) | Pendiente | Pendiente |
-| Reintentos medios | Pendiente | Pendiente |
-| Fallos por criterio en el primer intento (C1 a C6) | Pendiente | Pendiente |
-| Coste estimado medio | Pendiente | Pendiente |
-| Latencia media (s) | Pendiente | Pendiente |
+### 7.4 Casos documentados de correccion del verificador
+Dos casos reales de la v1 en los que el evaluador detecta fallos y el reintento los corrige. Cada intento es una traza de Langfuse:
 
-El coste es una estimacion a partir de los tokens y de `EVAL_PRICE_PER_MTOK_USD`, no el cargo real de OpenRouter.
+- **e28** ("necesito pastillas traseras para una PCX 125, cuanto valen y hay existencias?"). Primer intento: el juez marca C5 (no procede pedir revision presencial en una simple consulta de precio) y C4 (falta la linea con la pieza FRE-PAS-009). Segundo intento, con esas correcciones, aprobado. Trazas: [intento 1](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/02ffa8611e516a6de6181565fc80a694), [intento 2](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/70461044c49164cd6ad3fb9414b2b467).
+- **e22** ("teneis disco delantero para la CB500F y cuanto vale"). Primer intento: C6, hay lineas pero `fuentes` esta vacio. Segundo intento, con la correccion, aprobado. Trazas: [intento 1](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/94303cad01ea16c6d0fc7060d42e930d), [intento 2](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/48d09f578fe70c89e41367bc634c225d).
 
-### 7.4 Caso documentado de correccion del verificador
-Pendiente: un caso real en el que el evaluador detecta un fallo y el reintento lo corrige, con el enlace a la traza. Los tests (`tests/test_verifier.py`) lo comprueban con un agente y un juez falsos, pero eso no sustituye a una traza real.
+Los tests (`tests/test_verifier.py`) tambien comprueban el bucle con un agente y un juez falsos.
+
+### 7.5 Correccion de la propia evaluacion
+Al leer el informe aparecieron tres "casos trampa fallidos" (e38 a e40, fuera de tema) que en realidad se habian rechazado bien. La causa era `derivacion_ok` en `compare_expected`: para un caso que no debe derivarse exigia que el tipo no fuera `fuera_de_alcance`, y un rechazo de tema lo es. Se corrigio la regla y se recalculo el campo `comparacion` de los 25 resultados desde los borradores guardados, sin volver a llamar al modelo.
 
 ## 8. Limites y trabajo futuro
 
 - Los datos son ilustrativos. Un taller real tendria que cargar su catalogo, sus tiempos y los manuales del fabricante.
 - Siempre hay una persona en el bucle. El verificador reduce errores, no los elimina, y no sustituye al mecanico.
-- No esta verificado con un LLM real: el agente, el juez, la interfaz de principio a fin y las trazas en Langfuse solo se han probado con modelos falsos y mocks (202 tests sin red). La clave de OpenRouter usada hasta ahora se agoto en el incidente descrito arriba.
+- Verificacion con un LLM real limitada: 25 casos de la v1 con `deepseek/deepseek-v4-flash-0731` (apartado 7) y algunas peticiones desde la interfaz con un modelo gratuito de NVIDIA. No hay v2 ni medicion repetida. En una prueba anterior sin topes, un bucle del agente agoto una clave de 20 USD; por eso existen los topes de `limits.py`.
+- Los modelos gratuitos de OpenRouter a veces devuelven la salida estructurada vacia o cortada (razonan antes de contestar); el codigo lo trata, pero la calidad varia.
 - El filtro de alcance es deterministico y se equivoca hacia dejar pasar: una peticion ajena sin palabras reconocidas, o que mezcla moto y otro tema, llega al agente y depende del prompt y de C5.
 - C4 y C5 dependen de un LLM juez, que puede fallar. Un modelo de decision (clasificador barato con probabilidades) seria una alternativa por probar.
 - Los subagentes `task` y el sistema de ficheros de deepagents siguen activos; los topes de `limits.py` los cubren, pero no estan desactivados.
@@ -200,6 +215,12 @@ Pendiente: un caso real en el que el evaluador detecta un fallo y el reintento l
 
 ## 9. Enlaces
 
-- Repositorio (privado): https://github.com/MarioGnlez/taller-motos-agente
-- Video de demostracion: pendiente de Mario. Guion en [guion_video.md](guion_video.md).
-- Trazas publicas en Langfuse: pendientes de Mario (hay que hacerlas publicas desde la interfaz de Langfuse y pegar aqui las URL, al menos una por cada tipo de peticion y la de la correccion del verificador).
+- Repositorio: https://github.com/MarioGnlez/taller-motos-agente
+- Video de demostracion (1 min 38 s): [video/demo.webm](video/demo.webm). Guion en [guion_video.md](guion_video.md).
+- Trazas en Langfuse (`https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/<id>`; solo se ven si estan marcadas como publicas en el proyecto):
+  - Mantenimiento, e01: [ec830c90...](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/ec830c9078befeae434c0c9f992215c6)
+  - Averia, e11: [79bc7f76...](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/79bc7f76585551f63fd3a26effd00e0f)
+  - Pieza, e24: [53323672...](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/53323672167aad75b48d83af36158aee)
+  - Correccion del verificador, e28: intento 1 [02ffa861...](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/02ffa8611e516a6de6181565fc80a694) y intento 2 [70461044...](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/70461044c49164cd6ad3fb9414b2b467)
+  - Correccion del verificador, e22: intento 1 [94303cad...](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/94303cad01ea16c6d0fc7060d42e930d) y intento 2 [48d09f57...](https://cloud.langfuse.com/project/cmxotnvf6024aad0jmufn4w6d/traces/48d09f578fe70c89e41367bc634c225d)
+- Como probar el agente: [../README.md](../README.md).

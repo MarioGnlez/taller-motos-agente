@@ -1,0 +1,124 @@
+{
+  "id": "e08",
+  "version": "v1",
+  "tipo": "mantenimiento",
+  "modelo": "Suzuki V-Strom 650",
+  "trampa": null,
+  "peticion": "bnas, vstrom 650 con 11.500 km, mantenimiento? presupuesto pls",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "cfd5d3be71a9054c8818a2996232735a"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Suzuki",
+      "modelo": "V-Strom 650",
+      "anio": null,
+      "km": 11500
+    },
+    "tipo_peticion": "mantenimiento",
+    "lineas": [
+      {
+        "descripcion": "cambio de aceite y filtro",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "ajuste y engrase de cadena",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "revision de neumaticos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "revision de bateria",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "Filtro de aceite para Z650 y V-Strom 650",
+        "ref": "FIL-ACE-002",
+        "cantidad": 1,
+        "precio_unitario": "5.90",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Aceite motor 10W-40 sintetico 4 L",
+        "ref": "ACE-MOT-004",
+        "cantidad": 1,
+        "precio_unitario": "32.90",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "122.8",
+    "iva": "25.79",
+    "total": "148.59",
+    "observaciones": [
+      "Falta el anio de la moto: confirma el modelo (Suzuki V-Strom 650) y el anio antes de confirmar. Presupuesto en revision.",
+      "Por 11500 km corresponde el mantenimiento de 6000 km del manual."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "suzuki-v-strom-650.md#Mantenimiento por kilometraje > 6000 km"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "cambio de aceite y filtro",
+      "ajuste y engrase de cadena",
+      "revision de frenos",
+      "revision de neumaticos",
+      "revision de bateria"
+    ],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 1,
+  "tokens": 7338,
+  "segundos": 7.83,
+  "coste_usd": 0.001468,
+  "trace_id": "cfd5d3be71a9054c8818a2996232735a"
+}
