@@ -4,6 +4,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,6 +24,8 @@ class Settings(BaseSettings):
     )
 
     openrouter_api_key: str = ""
+    # Si esta definida, tiene prioridad sobre OPENROUTER_API_KEY (que puede ser la gratuita).
+    openrouter_paid_api_key: str = ""
     openrouter_model: str = ""
     openrouter_judge_model: str = ""
     # Cualquier servidor compatible con OpenAI; el chequeo de saldo solo aplica a OpenRouter.
@@ -55,6 +58,12 @@ class Settings(BaseSettings):
     # entrada y salida por millon de tokens; ajustalo al modelo real.
     eval_price_per_mtok_usd: float = 3.0
     eval_max_usd: float = 2.0
+
+    @model_validator(mode="after")
+    def _prefer_paid_key(self) -> "Settings":
+        if self.openrouter_paid_api_key:
+            self.openrouter_api_key = self.openrouter_paid_api_key
+        return self
 
 
 def get_settings() -> Settings:
