@@ -1,0 +1,68 @@
+{
+  "id": "e24",
+  "version": "v1",
+  "tipo": "pieza",
+  "modelo": "KTM 390 Duke",
+  "trampa": null,
+  "peticion": "necesito un filtro de aire para la 390 duke, lo teneis?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "53323672167aad75b48d83af36158aee"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "KTM",
+      "modelo": "390 Duke",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "consulta_pieza",
+    "lineas": [],
+    "subtotal": "0",
+    "iva": "0",
+    "total": "0",
+    "observaciones": [
+      "No hay filtro de aire en el catalogo para la KTM 390 Duke: no podemos dar precio ni disponibilidad sin verificar la referencia en persona.",
+      "Faltan datos del cliente (anio y kilometraje): conviene confirmarlos para localizar la pieza correcta."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "Catalogo de piezas: sin resultados para filtro de aire en KTM 390 Duke"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 9973,
+  "segundos": 17.61,
+  "coste_usd": 0.001995,
+  "trace_id": "53323672167aad75b48d83af36158aee"
+}
