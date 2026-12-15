@@ -9,7 +9,7 @@ from langchain_openai import ChatOpenAI
 
 from taller_agent.config import get_settings
 from taller_agent.llm_cache import CACHE_FILE, open_cache
-from taller_agent.ratelimit import call_with_429_retry, get_gate
+from taller_agent.ratelimit import MAX_RETRIES, call_with_429_retry, get_gate
 from taller_agent.schemas import Presupuesto
 from taller_agent.tools import TOOLS
 
@@ -32,16 +32,21 @@ def load_prompt(version: str) -> str:
 class RetryingChatOpenAI(ChatOpenAI):
     """ChatOpenAI cuyos 429 se tratan aqui: el cliente HTTP no reintenta (max_retries=0)."""
 
+    retries_429: int = MAX_RETRIES
+
     def _generate(self, messages, stop=None, run_manager=None, **kwargs):
         return call_with_429_retry(
             lambda: super(RetryingChatOpenAI, self)._generate(
                 messages, stop=stop, run_manager=run_manager, **kwargs
             ),
             gate=self.rate_limiter,
+            max_retries=self.retries_429,
         )
 
 
-def build_chat_model(model: str | None = None, max_tokens: int | None = None) -> ChatOpenAI:
+def build_chat_model(
+    model: str | None = None, max_tokens: int | None = None, retries_429: int = MAX_RETRIES
+) -> ChatOpenAI:
     """Modelo segun OPENROUTER_API_KEY, OPENROUTER_MODEL (o `model`) y LLM_BASE_URL.
 
     Lleva el limitador de peticiones y la cache en disco: ambos solo actuan en llamadas
@@ -61,6 +66,7 @@ def build_chat_model(model: str | None = None, max_tokens: int | None = None) ->
         max_tokens=max_tokens or settings.max_output_tokens,
         timeout=settings.request_timeout_s,
         max_retries=0,
+        retries_429=retries_429,
         rate_limiter=get_gate(),
         cache=cache,
     )

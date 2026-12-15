@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     max_tokens_per_run: int = 120_000
     # Tope compartido por agente, juez y reintentos de una misma peticion.
     max_tokens_per_request: int = 250_000
-    max_output_tokens: int = 2500
+    max_output_tokens: int = 8000
     min_remaining_usd: float = 0.30
     request_timeout_s: float = 60
     # Claves gratuitas: los limites son por numero de peticiones, no por tokens (ratelimit.py).
@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     cache_dir: Path = CACHE_DIR
     # auto: el juez LLM solo cuando C4/C5 no se pueden resolver en codigo; siempre; nunca.
     judge_mode: Literal["auto", "siempre", "nunca"] = "auto"
+    # auto: reglas en lo evidente y una llamada pequena al modelo en lo ambiguo; siempre; reglas.
+    triage_mode: Literal["auto", "siempre", "reglas"] = "auto"
+    triage_model: str = ""
     # Evaluacion por lotes (evals/run_eval.py). El precio es una mezcla conservadora de
     # entrada y salida por millon de tokens; ajustalo al modelo real.
     eval_price_per_mtok_usd: float = 3.0

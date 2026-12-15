@@ -132,6 +132,12 @@ def test_judge_not_called_when_deterministic_fail():
     assert estado_por_criterio(veredicto)["C4"] == "no evaluado"
 
 
+def test_judge_without_verdict_leaves_c4_c5_unevaluated():
+    veredicto = verify("peticion", _budget(), lambda texto, borrador: None, "siempre")
+    assert veredicto.aprobado and not veredicto.juez_llamado
+    assert estado_por_criterio(veredicto)["C4"] == "no evaluado"
+
+
 def test_judge_approves_and_fails():
     ok = verify("peticion", _budget(), FakeJudge())
     assert ok.aprobado and ok.juez_llamado

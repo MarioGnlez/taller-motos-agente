@@ -32,7 +32,7 @@ Cada peticion al agente tiene varios topes independientes (`src/taller_agent/lim
 | `MAX_RUN_SECONDS` | 120 | Tiempo total, comprobado antes de cada llamada al modelo y a cada herramienta |
 | `MAX_TOKENS_PER_RUN` | 120000 | Tokens acumulados de entrada y salida |
 | `MAX_TOKENS_PER_REQUEST` | 250000 | Tokens de la peticion completa: agente, juez y reintentos |
-| `MAX_OUTPUT_TOKENS` | 2500 | Tokens maximos de respuesta por llamada |
+| `MAX_OUTPUT_TOKENS` | 8000 | Tokens maximos de respuesta por llamada |
 | `MIN_REMAINING_USD` | 0.30 | Saldo minimo de la clave para permitir una ejecucion |
 | `REQUEST_TIMEOUT_S` | 60 | Timeout de cada llamada HTTP al modelo |
 
@@ -46,6 +46,8 @@ Los modelos `:free` de OpenRouter limitan las peticiones (del orden de 20 por mi
 | `REQUESTS_PER_MINUTE` | 12 | Cubo de fichas: espera en vez de fallar |
 | `DAILY_REQUEST_CAP` | 40 | Tope diario de peticiones reales (agente y juez); al alcanzarlo se lanza `BudgetExceeded` antes de llamar. Contador en `.cache/uso_diario.json`, se reinicia a las 00:00 UTC |
 | `LLM_CACHE` | true | Cache en disco de respuestas (`.cache/llm_cache.sqlite`). Un acierto no llama al modelo ni cuenta en el contador diario; se registra en el log y las trazas de Langfuse se siguen creando |
+| `TRIAGE_MODE` | auto | Triaje del chat. `auto`: reglas en lo evidente y una llamada pequena al modelo (max. 400 tokens, 1 reintento de 429) en lo ambiguo o incompleto; `siempre`: modelo en todo salvo lo ajeno claro; `reglas`: nunca llama al modelo |
+| `TRIAGE_MODEL` | el del agente | Modelo del triaje (opcional) |
 | `JUDGE_MODE` | auto | `auto`: C4 y C5 en codigo si el caso es claro y juez LLM si hay duda; `siempre`: juez siempre; `nunca`: sin juez (C4 y C5 quedan "no evaluado" en los casos dudosos) |
 | `CACHE_DIR` | `.cache` | Carpeta de la cache y del contador |
 
@@ -79,3 +81,9 @@ Topes del lote, ademas de los de una ejecucion:
 | `--dry-run` | no | No llama al modelo, a OpenRouter ni a Langfuse |
 
 El saldo de la clave se comprueba al empezar y cada 10 casos con coste. `BudgetExceeded`, un error de API o de configuracion detienen el lote entero; el caso que fallo no se guarda y `--resume` lo reintenta. Los casos fuera de alcance se resuelven en el filtro previo sin gasto. `analyze_traces.py` lee Langfuse si hay claves (trazas de la version y puntuacion `evaluador`) y, si no, usa solo los resultados locales; sin ninguno de los dos, el informe lo dice. `comparar.py` falla si falta alguna de las dos versiones y solo compara los casos presentes en ambas.
+
+Borradores sinteticos para ver la interfaz sin gastar peticiones al modelo (sustituye solo los marcados como demo):
+
+```
+uv run python -m taller_agent.demo
+```

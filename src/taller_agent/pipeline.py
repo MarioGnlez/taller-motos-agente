@@ -33,6 +33,10 @@ class AgentApiError(RuntimeError):
     """Fallo al llamar al modelo (autenticacion, limite de uso, timeout o red)."""
 
 
+class RespuestaIncompleta(RuntimeError):
+    """El modelo termino sin devolver el borrador estructurado (vacio o cortado por max_tokens)."""
+
+
 @dataclass
 class RunResult:
     presupuesto: Presupuesto
@@ -180,7 +184,13 @@ def run_request(
             guard.tokens,
             guard.seconds,
         )
-    presupuesto = normalizar_borrador(result["structured_response"])
+    borrador = result.get("structured_response")
+    if borrador is None:
+        raise RespuestaIncompleta(
+            "El modelo no llego a devolver el borrador (respuesta vacia o cortada por el limite "
+            "de tokens)."
+        )
+    presupuesto = normalizar_borrador(borrador)
     tracing.score(trace_id, "tipo_peticion", presupuesto.tipo_peticion.value)
     tracing.flush()
     return RunResult(
@@ -302,7 +312,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     try:
         result = run_verified(args.peticion, version=args.version)
-    except (ConfigError, AgentApiError, BudgetExceeded) as exc:
+    except (ConfigError, AgentApiError, BudgetExceeded, RespuestaIncompleta) as exc:
         raise SystemExit(f"Error: {exc}") from exc
     for intento in result.intentos:
         print(f"Intento {intento.numero}:")

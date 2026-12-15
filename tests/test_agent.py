@@ -76,6 +76,13 @@ def test_run_request_returns_valid_budget(monkeypatch, no_keys):
     assert result.trace_id is None
 
 
+def test_empty_final_answer_raises_clear_error(monkeypatch, no_keys):
+    cut = AIMessage(content="", response_metadata={"finish_reason": "length"})
+    monkeypatch.setattr(agent, "build_chat_model", lambda: _fake_model(cut))
+    with pytest.raises(pipeline.RespuestaIncompleta):
+        pipeline.run_request("MT-07 con 19800 km, revision", check_balance=False)
+
+
 def test_feedback_is_appended_to_user_message():
     message = pipeline._user_message("peticion", ["C3: el total no cuadra"])
     assert message.startswith("peticion") and "C3: el total no cuadra" in message

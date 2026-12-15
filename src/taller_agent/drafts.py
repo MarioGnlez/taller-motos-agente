@@ -15,6 +15,14 @@ DECISIONES = (Estado.APROBADO, Estado.EDITADO, Estado.RECHAZADO)
 PENDIENTES = (Estado.PENDIENTE_REVISION, Estado.NO_VERIFICADO)
 
 
+def nombre_moto(marca: str, modelo: str) -> str:
+    """Marca y modelo sin repetir la marca cuando el modelo ya la incluye."""
+    marca, modelo = marca.strip(), modelo.strip()
+    if marca and modelo.lower().startswith(marca.lower()):
+        return modelo
+    return f"{marca} {modelo}".strip()
+
+
 def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
@@ -61,9 +69,10 @@ def list_drafts(directorio: Path | None = None) -> list[dict]:
                 "nombre": path.name,
                 "ruta": path,
                 "estado": presupuesto.estado.value,
-                "moto": f"{presupuesto.moto.marca} {presupuesto.moto.modelo}".strip(),
+                "moto": nombre_moto(presupuesto.moto.marca, presupuesto.moto.modelo),
                 "tipo": presupuesto.tipo_peticion.value,
                 "total": presupuesto.total,
+                "demo": bool(meta.get("demo")),
                 "fecha": (meta.get("decision") or {}).get("fecha") or meta.get("creado", ""),
             }
         )

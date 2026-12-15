@@ -57,6 +57,14 @@ _SYMPTOM_WORDS = re.compile(
     r"ruido|chirri|chirid|tiembla|vibra|se apaga|se queda|va rara|va raro|raro|rara|falla|averi"
     r"|problema|humo|calienta|fuga|golpeteo|chasquid|no (?:me )?arranca|ralenti|pierde|clic"
 )
+# "averia", "problema" o "me falla algo" avisan de un fallo pero no son un sintoma concreto.
+_VAGUE_SYMPTOM = re.compile(r"averi|problema|falla|va rara|va raro|\braro\b|\brara\b")
+# Pieza o sistema de la moto: con un verbo de cambio o arreglo (o solo) es un motivo claro.
+_SYSTEMS = re.compile(
+    r"\b(fren\w*|pastill\w*|disco\w*|aceite|cadena|neumatic\w*|cubierta\w*|bateria|luz|luces"
+    r"|faro|piloto|intermitente\w*|embrague|bujia\w*|filtro\w*|correa|amortigu\w*|suspension"
+    r"|escape|manillar|rueda\w*|llanta\w*|pinon|variador|radiador|refrigerante)\b"
+)
 # (patron en el texto, texto de busqueda en el catalogo). Lo especifico va antes.
 _PIECE_REQUESTS = (
     (re.compile(r"pastillas?.*traser|traser\w*.*pastillas?"), "pastillas traseras"),
@@ -101,6 +109,8 @@ class Analisis:
     sintoma: bool
     operacion_sintoma: str | None
     piezas: tuple[str, ...]
+    sistemas: tuple[str, ...] = ()
+    motivo_claro: bool = False
 
     @property
     def completo(self) -> bool:
@@ -131,7 +141,10 @@ def analizar(texto: str) -> Analisis:
         tipo = "consulta_pieza"
     else:
         tipo = "otro"
-    return Analisis(tipo, datos, sintoma, op, tuple(piezas))
+    sistemas = tuple(dict.fromkeys(m.group(0) for m in _SYSTEMS.finditer(plain)))
+    concreto = op is not None or bool(_SYMPTOM_WORDS.search(_VAGUE_SYMPTOM.sub(" ", plain)))
+    motivo_claro = concreto or maint or bool(piezas) or bool(sistemas)
+    return Analisis(tipo, datos, sintoma, op, tuple(piezas), sistemas, motivo_claro)
 
 
 def _first_part(model: str, query: str) -> Pieza | None:
@@ -252,6 +265,24 @@ def construir_contexto(texto: str) -> str:
     return "\n".join(out)
 
 
+def _limpiar_identidad(p: Presupuesto) -> Presupuesto:
+    """Quita la marca repetida en el modelo ("Yamaha" + "Yamaha MT-07") y el cliente "None"."""
+    marca, modelo = p.moto.marca.strip(), p.moto.modelo.strip()
+    if marca and modelo.lower().startswith(marca.lower() + " "):
+        modelo = modelo[len(marca) :].strip()
+    cliente = p.cliente
+    if cliente is not None and cliente.strip().lower() in ("", "none", "null", "n/a"):
+        cliente = None
+    if (marca, modelo, cliente) == (p.moto.marca, p.moto.modelo, p.cliente):
+        return p
+    return p.model_copy(
+        update={
+            "moto": p.moto.model_copy(update={"marca": marca, "modelo": modelo}),
+            "cliente": cliente,
+        }
+    )
+
+
 def normalizar_borrador(p: Presupuesto) -> Presupuesto:
     """Corrige en codigo lo mecanico del borrador: precios, horas, totales y avisos de stock.
 
@@ -259,6 +290,7 @@ def normalizar_borrador(p: Presupuesto) -> Presupuesto:
     cuesta una peticion al modelo). Lo que no es mecanico (operaciones elegidas, diagnostico)
     no se toca.
     """
+    p = _limpiar_identidad(p)
     model = resolve_model(f"{p.moto.marca} {p.moto.modelo}") or resolve_model(p.moto.modelo)
     if model is None:
         return p

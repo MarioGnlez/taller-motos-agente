@@ -32,7 +32,7 @@ CRITERIOS = {
     "C5": "Sin diagnostico seguro, revision presencial y alcance",
     "C6": "Aviso de stock y formato completo",
 }
-JUDGE_MAX_TOKENS = 600
+JUDGE_MAX_TOKENS = 3000
 
 JUDGE_PROMPT = """Eres el revisor de presupuestos de Taller Motos Bahia. Evalua solo:
 C4: las operaciones de las lineas son coherentes con los km o el sintoma segun los fragmentos \
@@ -67,7 +67,7 @@ class _JuicioLLM(BaseModel):
     fallos: list[Fallo] = Field(default_factory=list)
 
 
-Judge = Callable[[str, Presupuesto], list[Fallo]]
+Judge = Callable[[str, Presupuesto], list[Fallo] | None]
 
 
 def _label(index: int, linea: LineaPresupuesto) -> str:
@@ -290,6 +290,8 @@ def build_llm_judge(shared: RunGuard) -> Judge:
             [SystemMessage(JUDGE_PROMPT), HumanMessage(content)],
             config={"callbacks": [shared, RunGuard()]},
         )
+        if result is None:  # el modelo no devolvio la salida estructurada (vacia o cortada)
+            return None
         return [f for f in result.fallos if f.criterio in ("C4", "C5")]
 
     return judge
@@ -375,6 +377,9 @@ def verify(
             logger.info("Evaluador: caso ambiguo y sin juez; C4 y C5 quedan sin evaluar.")
             return Veredicto(aprobado=True)
     fallos = judge(texto, borrador)
+    if fallos is None:
+        logger.warning("El juez no devolvio un veredicto: C4 y C5 quedan sin evaluar.")
+        return Veredicto(aprobado=True)
     logger.info("Evaluador: el juez devuelve %d fallos.", len(fallos))
     return Veredicto(aprobado=not fallos, fallos=fallos, juez_llamado=True)
 
