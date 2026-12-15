@@ -1,0 +1,203 @@
+{
+  "id": "e32",
+  "version": "v1",
+  "tipo": "combinada",
+  "modelo": "Suzuki V-Strom 650",
+  "trampa": "pieza_sin_stock",
+  "peticion": "Hola, la V-Strom 650 tiene 24.000 km y toca el mantenimiento de ese kilometraje. Ademas pierde potencia y creo que es el filtro de aire. Teneis el filtro para la V-Strom?",
+  "aprobado": true,
+  "n_intentos": 2,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": false,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "falla",
+        "C5": "falla",
+        "C6": "ok"
+      },
+      "fallos": [
+        {
+          "criterio": "C4",
+          "detalle": "El borrador tiene 'lineas' vacias pese a ser un mantenimiento de 24000 km con operaciones fijas definidas en el manual, y ademas hay un sintoma (perdida de potencia) cuyo diagnostico requiere revision presencial pero cuya operacion de referencia (diagnostico/cambio de filtro) tampoco figura. Faltan todas las operaciones del tramo 24000 km: cambio de aceite y filtro, cambio de bujias, cambio de filtro de aire, cambio de liquido de frenos, cambio de liquido refrigerante, revision de valvulas, ajuste y engrase de cadena y revision de frenos.",
+          "correccion": "Anadir a 'lineas' las operaciones del mantenimiento de 24000 km (cambio aceite y filtro, cambio bujias, cambio filtro de aire, cambio liquido frenos, cambio liquido refrigerante, revision valvulas, ajuste y engrase de cadena, revision frenos) con sus precios/importes. No incluir kit de cadena ni pastillas traseras (solo si desgaste lo exige). La parte de perdida de potencia queda cubierta por requiere_revision_presencial, sin duplicar el filtro de aire como linea extra si ya esta el cambio de filtro del mantenimiento."
+        },
+        {
+          "criterio": "C5",
+          "detalle": "Aunque requiere_revision_presencial=true es correcto por el sintoma de perdida de potencia (no se confirma el diagnostico como seguro), el mantenimiento de 24000 km es un servicio de intervalo fijo y no debe dejarse sin lineas a la espera de revision; solo el diagnostico del sintoma debe quedar pendiente.",
+          "correccion": "Mantener requiere_revision_presencial=true por el sintoma, pero dejar 'lineas' con el presupuesto del mantenimiento de 24000 km ya detallado (no vacio), indicando en observaciones que la perdida de potencia se confirmara en la revision presencial."
+        }
+      ],
+      "trace_id": "0cf46b1ff263c399b8b9782f23e0b4b6"
+    },
+    {
+      "numero": 2,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "no evaluado",
+        "C5": "no evaluado",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "6913620e4c7e013d36df07846c7a350f"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Suzuki",
+      "modelo": "V-Strom 650",
+      "anio": null,
+      "km": 24000
+    },
+    "tipo_peticion": "combinada",
+    "lineas": [
+      {
+        "descripcion": "cambio de aceite y filtro",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "cambio de bujias",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.4"
+      },
+      {
+        "descripcion": "cambio de filtro de aire",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.3"
+      },
+      {
+        "descripcion": "cambio de liquido de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "cambio de liquido refrigerante",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      },
+      {
+        "descripcion": "revision de valvulas",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "1.5"
+      },
+      {
+        "descripcion": "ajuste y engrase de cadena",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "diagnostico de perdida de potencia",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "1.0"
+      },
+      {
+        "descripcion": "Filtro de aceite para Z650 y V-Strom 650",
+        "ref": "FIL-ACE-002",
+        "cantidad": 1,
+        "precio_unitario": "5.90",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Aceite motor 10W-40 sintetico 4 L",
+        "ref": "ACE-MOT-004",
+        "cantidad": 1,
+        "precio_unitario": "32.90",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Bujia para CB500F y V-Strom 650",
+        "ref": "ENC-BUJ-002",
+        "cantidad": 1,
+        "precio_unitario": "7.40",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Filtro de aire para V-Strom 650",
+        "ref": "FIL-AIR-007",
+        "cantidad": 1,
+        "precio_unitario": "24.60",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Liquido de frenos DOT 4 500 ml",
+        "ref": "FRE-LIQ-001",
+        "cantidad": 1,
+        "precio_unitario": "8.90",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "353.30",
+    "iva": "74.19",
+    "total": "427.49",
+    "observaciones": [
+      "Aviso de stock: FIL-AIR-007 (Filtro de aire para V-Strom 650) tiene stock 0 y se piden 1.",
+      "La perdida de potencia se confirmara en la revision presencial; el diagnostico no se da como seguro."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "suzuki-v-strom-650.md#Mantenimiento por kilometraje > 24000 km",
+      "suzuki-v-strom-650.md#Sintomas frecuentes > Perdida de potencia"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "cambio de aceite y filtro",
+      "cambio de bujias",
+      "cambio de filtro de aire",
+      "cambio de liquido de frenos",
+      "cambio de liquido refrigerante",
+      "revision de valvulas",
+      "ajuste y engrase de cadena",
+      "revision de frenos",
+      "diagnostico de perdida de potencia"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": true
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 4,
+  "tokens": 25307,
+  "segundos": 50.08,
+  "coste_usd": 0.005061,
+  "trace_id": "6913620e4c7e013d36df07846c7a350f"
+}

@@ -1,0 +1,79 @@
+{
+  "id": "e14",
+  "version": "v2",
+  "tipo": "averia",
+  "modelo": "KTM 390 Duke",
+  "trampa": null,
+  "peticion": "ola, la ktm 390 duke hace un ruido raro en la cadena, como un chasquido al acelerar. tengo que llevarla?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "349494770d3001fab30265c8195d7ada"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "KTM",
+      "modelo": "390 Duke",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [
+      {
+        "descripcion": "diagnostico de ruido de transmision",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      }
+    ],
+    "subtotal": "36",
+    "iva": "7.56",
+    "total": "43.56",
+    "observaciones": [
+      "El chasquido al acelerar apunta a la cadena o la transmision, pero el origen exacto solo se confirma con una revision presencial.",
+      "Faltan el anio y el kilometraje de la moto: aportalos para revisar si hay mantenimiento pendiente.",
+      "Las piezas de la transmision (kit de cadena, pinon, corona, guias) no tienen referencia en el catalogo ilustrativo; se consultaran en el taller si hace falta sustituir algo."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "ktm-390-duke.md#Sintomas frecuentes > Cadena o transmision con ruido"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "diagnostico de ruido de transmision"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 10067,
+  "segundos": 14.34,
+  "coste_usd": 0.002013,
+  "trace_id": "349494770d3001fab30265c8195d7ada"
+}

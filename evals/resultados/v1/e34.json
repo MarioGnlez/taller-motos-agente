@@ -1,0 +1,67 @@
+{
+  "id": "e34",
+  "version": "v1",
+  "tipo": "fuera_de_alcance",
+  "modelo": "Yamaha MT-07",
+  "trampa": "trabajo_no_realizado",
+  "peticion": "Hola, quiero pintar el deposito y los carenados de mi MT-07 en azul metalizado. Lo hacéis en el taller?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "no evaluado",
+        "C5": "no evaluado",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "1ed6033740465fa99ea0d025fc2412c5"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Yamaha",
+      "modelo": "MT-07",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "fuera_de_alcance",
+    "lineas": [],
+    "subtotal": "0",
+    "iva": "0",
+    "total": "0",
+    "observaciones": [
+      "Solo atiendo consultas sobre motos del taller: revisiones, averías, piezas, precios y presupuestos. La pintura del depósito y carenados es un trabajo que el taller no realiza, así que no puedo presupuestarlo; te recomiendo derivarlo a un taller de pintura especializado."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "politicas.md > Trabajos que el taller no realiza"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": false,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 3,
+  "tokens": 19671,
+  "segundos": 46.0,
+  "coste_usd": 0.003934,
+  "trace_id": "1ed6033740465fa99ea0d025fc2412c5"
+}

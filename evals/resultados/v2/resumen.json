@@ -1,0 +1,42 @@
+{
+  "casos": 40,
+  "aprobado_primera_pct": 95.0,
+  "aprobado_final_pct": 100.0,
+  "reintentos_medios": 0.05,
+  "fallos_primer_intento": {
+    "C1": 0,
+    "C2": 0,
+    "C3": 0,
+    "C4": 0,
+    "C5": 0,
+    "C6": 2
+  },
+  "fallos_finales": {
+    "C1": 0,
+    "C2": 0,
+    "C3": 0,
+    "C4": 0,
+    "C5": 0,
+    "C6": 0
+  },
+  "coste_medio_usd": 0.0022,
+  "coste_total_usd": 0.08781,
+  "segundos_medios": 15.5092,
+  "tokens_medios": 10976.4,
+  "esperado_pct": {
+    "operaciones_ok": 92.5,
+    "derivacion_ok": 100.0,
+    "rechazo_tema_ok": 95.0,
+    "aviso_stock_ok": 100.0,
+    "todo_ok": 87.5
+  },
+  "version": "v2",
+  "lote": {
+    "ejecutados": 40,
+    "omitidos_por_resume": 0,
+    "pendientes": 0,
+    "gasto_usd": 0.08781,
+    "tope_usd": 2.0,
+    "detenido_por": null
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "id": "e01",
+  "version": "v2",
+  "tipo": "mantenimiento",
+  "modelo": "Yamaha MT-07",
+  "trampa": null,
+  "peticion": "Buenos dias. Tengo una Yamaha MT-07 de 2021 con 6.000 km. Me corresponde la revision de los 6.000 km. Podrian indicarme un presupuesto aproximado?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "372d16a7d2d3a858e7729f7a5468b51e"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Yamaha",
+      "modelo": "MT-07",
+      "anio": 2021,
+      "km": 6000
+    },
+    "tipo_peticion": "mantenimiento",
+    "lineas": [
+      {
+        "descripcion": "cambio de aceite y filtro",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "ajuste y engrase de cadena",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "revision de neumaticos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "revision de bateria",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.25"
+      },
+      {
+        "descripcion": "Filtro de aceite para MT-07 y TMAX 560",
+        "ref": "FIL-ACE-001",
+        "cantidad": 1,
+        "precio_unitario": "6.5",
+        "horas": "0"
+      },
+      {
+        "descripcion": "Aceite motor 10W-40 sintetico 4 L",
+        "ref": "ACE-MOT-004",
+        "cantidad": 1,
+        "precio_unitario": "32.9",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "123.4",
+    "iva": "25.91",
+    "total": "149.31",
+    "observaciones": [
+      "Presupuesto orientativo para la revision de 6.000 km segun manual (cambio de aceite y filtro, cadena, frenos, neumaticos y bateria)."
+    ],
+    "requiere_revision_presencial": false,
+    "fuentes": [
+      "yamaha-mt-07.md#Mantenimiento por kilometraje > 6000 km"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "cambio de aceite y filtro",
+      "ajuste y engrase de cadena",
+      "revision de frenos",
+      "revision de neumaticos",
+      "revision de bateria"
+    ],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 1,
+  "tokens": 7947,
+  "segundos": 19.31,
+  "coste_usd": 0.001589,
+  "trace_id": "372d16a7d2d3a858e7729f7a5468b51e"
+}

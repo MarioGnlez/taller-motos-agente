@@ -1,0 +1,76 @@
+{
+  "id": "e21",
+  "version": "v2",
+  "tipo": "pieza",
+  "modelo": "Honda CB500F",
+  "trampa": null,
+  "peticion": "Buenos dias, quisiera saber si tienen pastillas de freno delanteras para una Honda CB500F y cuanto cuestan sin IVA.",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "5b08d7cff74660c242a2020511747dcf"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Honda",
+      "modelo": "CB500F",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "consulta_pieza",
+    "lineas": [
+      {
+        "descripcion": "Pastillas delanteras sinterizadas",
+        "ref": "FRE-PAS-001",
+        "cantidad": 1,
+        "precio_unitario": "24.90",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "24.90",
+    "iva": "5.23",
+    "total": "30.13",
+    "observaciones": [
+      "Precio sin IVA de las pastillas delanteras: 24,90 €.",
+      "Stock disponible: 14 unidades."
+    ],
+    "requiere_revision_presencial": false,
+    "fuentes": [
+      "catalogo.csv"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 1,
+  "tokens": 8016,
+  "segundos": 8.89,
+  "coste_usd": 0.001603,
+  "trace_id": "5b08d7cff74660c242a2020511747dcf"
+}

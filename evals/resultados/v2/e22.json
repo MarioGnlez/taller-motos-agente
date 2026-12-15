@@ -1,0 +1,77 @@
+{
+  "id": "e22",
+  "version": "v2",
+  "tipo": "pieza",
+  "modelo": "Honda CB500F",
+  "trampa": "pieza_sin_stock",
+  "peticion": "hola tenéis disco delantero para la cb500f? y cuanto vale",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "24da4964a68f0bed3724330b4a9c865a"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Honda",
+      "modelo": "CB500F",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "consulta_pieza",
+    "lineas": [
+      {
+        "descripcion": "Disco delantero para CB500F",
+        "ref": "FRE-DIS-003",
+        "cantidad": 1,
+        "precio_unitario": "78.30",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "78.30",
+    "iva": "16.44",
+    "total": "94.74",
+    "observaciones": [
+      "Precio sin IVA: 78,30 EUR. Total con IVA (21%): 94,74 EUR.",
+      "Aviso de stock: FRE-DIS-003 (Disco delantero para CB500F) tiene stock 0 y se piden 1.",
+      "Consulta de pieza: no incluye mano de obra. No se necesita revision presencial; el modelo esta identificado."
+    ],
+    "requiere_revision_presencial": false,
+    "fuentes": [
+      "catalogo.csv"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": false,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": true
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 1,
+  "tokens": 7086,
+  "segundos": 3.0,
+  "coste_usd": 0.001417,
+  "trace_id": "24da4964a68f0bed3724330b4a9c865a"
+}

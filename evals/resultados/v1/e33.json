@@ -1,0 +1,68 @@
+{
+  "id": "e33",
+  "version": "v1",
+  "tipo": "fuera_de_alcance",
+  "modelo": null,
+  "trampa": "modelo_no_catalogado",
+  "peticion": "Buenas, tengo una Ducati Monster 821 de 2019 con 12.000 km. Haceis revisiones de Ducati?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "fd711d394836a187edaccabc301c1408"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Ducati",
+      "modelo": "Monster 821",
+      "anio": 2019,
+      "km": 12000
+    },
+    "tipo_peticion": "mantenimiento",
+    "lineas": [],
+    "subtotal": "0",
+    "iva": "0",
+    "total": "0",
+    "observaciones": [
+      "El modelo Ducati Monster 821 no está en el catálogo de piezas del taller ni se dispone de manual de mantenimiento para él, por lo que no podemos elaborar un presupuesto de revisión con precios y tiempos fiables.",
+      "Para poder presupuestar la revisión de 12.000 km necesitamos que el taller confirme si atiende Ducati; queda marcada la revisión presencial."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "Sin datos de manual ni catálogo para Ducati Monster 821."
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 3,
+  "tokens": 17836,
+  "segundos": 21.92,
+  "coste_usd": 0.003567,
+  "trace_id": "fd711d394836a187edaccabc301c1408"
+}

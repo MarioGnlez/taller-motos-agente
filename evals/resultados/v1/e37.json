@@ -1,0 +1,85 @@
+{
+  "id": "e37",
+  "version": "v1",
+  "tipo": "fuera_de_alcance",
+  "modelo": "BMW R 1250 GS",
+  "trampa": "sintoma_ambiguo",
+  "peticion": "Mi R 1250 GS hace un ruido raro de vez en cuando, no se de donde viene. A veces al girar, a veces no. Cuanto costaria mirarlo?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "75dd33e422c3989beaee58ef75471a14"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "BMW",
+      "modelo": "R 1250 GS",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [
+      {
+        "descripcion": "diagnostico de ruido de transmision",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      },
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      }
+    ],
+    "subtotal": "60",
+    "iva": "12.6",
+    "total": "72.6",
+    "observaciones": [
+      "Revisión presencial necesaria: el ruido es intermitente y de origen desconocido, el diagnóstico final se confirma con la moto en el taller.",
+      "Faltan el año y el kilometraje de la moto; se confirmarán en la cita.",
+      "Las líneas son mano de obra de diagnóstico. Si al revisar se localiza una pieza, se presupuestará aparte."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "bmw-r-1250-gs.md#Sintomas frecuentes > Cadena o transmision con ruido",
+      "bmw-r-1250-gs.md#Sintomas frecuentes > Frenos que chirrian"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 3,
+  "tokens": 21228,
+  "segundos": 35.11,
+  "coste_usd": 0.004246,
+  "trace_id": "75dd33e422c3989beaee58ef75471a14"
+}

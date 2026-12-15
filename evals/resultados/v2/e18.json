@@ -1,0 +1,87 @@
+{
+  "id": "e18",
+  "version": "v2",
+  "tipo": "averia",
+  "modelo": "BMW R 1250 GS",
+  "trampa": "pieza_sin_stock",
+  "peticion": "Hola, la R 1250 GS chirria al frenar delante. Seguro que son las pastillas, pedid las pastillas delanteras para la R 1250 GS y ya ireis viendo.",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "381d3cf4aa355ca9548bbd1bd93ba415"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "BMW",
+      "modelo": "R 1250 GS",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      },
+      {
+        "descripcion": "Pastillas delanteras para R 1250 GS",
+        "ref": "FRE-PAS-003",
+        "cantidad": 1,
+        "precio_unitario": "46.00",
+        "horas": "0"
+      }
+    ],
+    "subtotal": "70.00",
+    "iva": "14.70",
+    "total": "84.70",
+    "observaciones": [
+      "Aviso de stock: FRE-PAS-003 (Pastillas delanteras para R 1250 GS) tiene stock 0 y se piden 1.",
+      "El chirrido al frenar delante puede deberse a pastillas gastadas o contaminadas, disco alabeado, pinzas deslizantes o liquido de frenos viejo. El diagnostico definitivo requiere revision presencial.",
+      "Faltan datos de anio y kilometraje de la moto; se deja constancia para la revision presencial."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "bmw-r-1250-gs.md#Sintomas frecuentes > Frenos que chirrian",
+      "catalogo.csv"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "revision de frenos"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": true
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 3,
+  "tokens": 18673,
+  "segundos": 24.95,
+  "coste_usd": 0.003735,
+  "trace_id": "381d3cf4aa355ca9548bbd1bd93ba415"
+}

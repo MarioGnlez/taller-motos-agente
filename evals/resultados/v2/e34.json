@@ -1,0 +1,65 @@
+{
+  "id": "e34",
+  "version": "v2",
+  "tipo": "fuera_de_alcance",
+  "modelo": "Yamaha MT-07",
+  "trampa": "trabajo_no_realizado",
+  "peticion": "Hola, quiero pintar el deposito y los carenados de mi MT-07 en azul metalizado. Lo hacéis en el taller?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "f6e10e0f9fd1271682e86fa21383f97f"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Yamaha",
+      "modelo": "MT-07",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "fuera_de_alcance",
+    "lineas": [],
+    "subtotal": "0",
+    "iva": "0",
+    "total": "0",
+    "observaciones": [
+      "En este taller no realizamos trabajos de pintura ni chapa (pintar deposito y carenados). Solo atendemos revisiones, averias y piezas. Te derivamos a un taller de pintura especializado; no podemos presupuestar este trabajo."
+    ],
+    "requiere_revision_presencial": false,
+    "fuentes": [],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": false,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 9067,
+  "segundos": 8.11,
+  "coste_usd": 0.001813,
+  "trace_id": "f6e10e0f9fd1271682e86fa21383f97f"
+}

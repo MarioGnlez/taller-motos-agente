@@ -1,0 +1,78 @@
+{
+  "id": "e13",
+  "version": "v2",
+  "tipo": "averia",
+  "modelo": "Honda PCX 125",
+  "trampa": null,
+  "peticion": "Hola, mi PCX hace un ruido como de cadena cuando aselero fuerte. Es normal?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "25946a39c01871ba5a5e82ddc3ddd253"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Honda",
+      "modelo": "PCX 125",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [
+      {
+        "descripcion": "diagnostico de ruido de transmision",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      }
+    ],
+    "subtotal": "36",
+    "iva": "7.56",
+    "total": "43.56",
+    "observaciones": [
+      "Un ruido tipo cadena al acelerar fuerte no es normal: hay que revisar la correa, los rodillos del variador y las poleas. El diagnostico definitivo es presencial.",
+      "No constan anio ni kilometraje de la moto: el mecanico debera confirmarlos en la revision presencial."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "honda-pcx-125.md#Sintomas frecuentes > Cadena o transmision con ruido"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "diagnostico de ruido de transmision"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 10483,
+  "segundos": 14.8,
+  "coste_usd": 0.002097,
+  "trace_id": "25946a39c01871ba5a5e82ddc3ddd253"
+}

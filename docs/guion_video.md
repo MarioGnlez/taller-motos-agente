@@ -21,12 +21,12 @@ Notas para grabar:
 ## Lista de comprobacion de la entrega
 
 - [x] Repositorio: rama `main` actualizada, CI en verde en Ubuntu y Windows, `uv run pytest -q` y `uv run ruff check .` sin fallos.
-- [ ] Repositorio: etiqueta `v1` puesta; no hay `v2`. `CHANGELOG.md` al dia.
+- [x] Repositorio: etiquetas `v1` y `v2` puestas. `CHANGELOG.md` al dia.
 - [x] Repositorio: `.env` fuera del control de versiones y sin claves en ningun fichero.
-- [ ] Acceso: el repositorio se hara publico al final (Mario).
-- [x] Memoria: apartado 7 relleno con los datos reales de la v1 y con la limitacion (sin v2) declarada.
+- [x] Acceso: el repositorio es publico.
+- [x] Memoria: apartado 7 relleno con los datos reales de v1 y v2 y con las limitaciones de la comparacion declaradas.
 - [ ] Memoria: los diagramas Mermaid se ven bien en GitHub.
-- [ ] Evaluaciones: la v1 se ejecuto sobre 25 de los 40 casos (`docs/mejora/informe_v1.md`); la v2 y la comparativa NO se hicieron y la memoria lo dice.
+- [x] Evaluaciones: v1 y v2 sobre los 40 casos; `docs/mejora/informe_v1.md`, `informe_v2.md` y `comparativa.md` generados.
 - [ ] Trazas: al menos una traza por tipo de peticion (mantenimiento, averia, pieza) y una de correccion del verificador, hechas publicas en Langfuse y con la URL en el apartado 9 de la memoria.
 - [x] Video: grabado con lo del guion, subido y enlazado en el apartado 9 de la memoria.
 - [x] Interfaz: capturas en `docs/img/` y enlazadas desde el README, o retirar la frase de las capturas.

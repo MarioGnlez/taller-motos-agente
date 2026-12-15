@@ -1,0 +1,83 @@
+{
+  "id": "e16",
+  "version": "v1",
+  "tipo": "averia",
+  "modelo": "Yamaha TMAX 560",
+  "trampa": null,
+  "peticion": "Buenas, la TMAX 560 vibra mucho en el manillar a partir de 90 km/h. Se nota tambien en los estribos. Que habria que mirar?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "no evaluado",
+        "C5": "no evaluado",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "49628e5d882861ce4a645f1403bf9ca4"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Yamaha",
+      "modelo": "TMAX 560",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [
+      {
+        "descripcion": "diagnostico de vibraciones",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.75"
+      }
+    ],
+    "subtotal": "36.00",
+    "iva": "7.56",
+    "total": "43.56",
+    "observaciones": [
+      "Faltan el año y los kilómetros de la moto; el presupuesto es orientativo y requiere revisión presencial.",
+      "La vibración en manillar y estribos se revisará en taller: neumáticos y equilibrado, discos, tornillería, correa y rodillos del variador. El diagnóstico definitivo es presencial.",
+      "El presupuesto incluye solo el diagnóstico inicial; las piezas se presupuestarán tras la revisión."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "yamaha-tmax-560.md#Sintomas frecuentes > Vibraciones",
+      "yamaha-tmax-560.md#Sintomas frecuentes > Cadena o transmision con ruido"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "diagnostico de vibraciones",
+      "revision de neumaticos"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": false,
+    "operaciones_faltan": [
+      "revision de neumaticos"
+    ],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 12307,
+  "segundos": 41.19,
+  "coste_usd": 0.002461,
+  "trace_id": "49628e5d882861ce4a645f1403bf9ca4"
+}

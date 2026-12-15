@@ -1,0 +1,90 @@
+{
+  "id": "e20",
+  "version": "v2",
+  "tipo": "averia",
+  "modelo": null,
+  "trampa": "datos_incompletos",
+  "peticion": "Hola, mi moto no arranca, hace clic y nada mas. Cuanto cuesta mirarla?",
+  "aprobado": true,
+  "n_intentos": 2,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": false,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "no evaluado",
+        "C5": "no evaluado",
+        "C6": "falla"
+      },
+      "fallos": [
+        {
+          "criterio": "C6",
+          "detalle": "Formato incompleto: moto.marca y moto.modelo no pueden estar vacios.",
+          "correccion": "Rellena esos campos en el borrador."
+        }
+      ],
+      "trace_id": "9903ad17643fa3d02bf55665a439e518"
+    },
+    {
+      "numero": 2,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "no evaluado",
+        "C5": "no evaluado",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "513d53445a0b27812645454f83a6fd48"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Sin especificar",
+      "modelo": "Sin especificar",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [],
+    "subtotal": "0",
+    "iva": "0",
+    "total": "0",
+    "observaciones": [
+      "No me indicas la marca y el modelo de la moto. Sin esos datos no puedo preparar un presupuesto con piezas y horas reales; necesito que confirmes marca, modelo, anio y km para poder cotizar la revision.",
+      "El sintoma (clic al dar al arranque y no gira) apunta a una bateria debil o a un problema de arranque, pero el diagnostico definitivo requiere revision presencial."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "diagnostico de arranque"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": false,
+    "operaciones_faltan": [
+      "diagnostico de arranque"
+    ],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 3,
+  "tokens": 20263,
+  "segundos": 30.62,
+  "coste_usd": 0.004053,
+  "trace_id": "513d53445a0b27812645454f83a6fd48"
+}

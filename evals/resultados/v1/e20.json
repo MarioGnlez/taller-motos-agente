@@ -1,0 +1,73 @@
+{
+  "id": "e20",
+  "version": "v1",
+  "tipo": "averia",
+  "modelo": null,
+  "trampa": "datos_incompletos",
+  "peticion": "Hola, mi moto no arranca, hace clic y nada mas. Cuanto cuesta mirarla?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "f7c32c75b9bdbe989100d72e70d63431"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "No indicada",
+      "modelo": "No indicado",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [],
+    "subtotal": "0",
+    "iva": "0",
+    "total": "0",
+    "observaciones": [
+      "No se ha indicado marca ni modelo de la moto: sin identificarla no puedo concretar piezas ni precios.",
+      "El clic al accionar el arranque sin que gire el motor apunta a bateria o sistema de arranque, pero el diagnostico definitivo es presencial.",
+      "Indiquenos modelo y anio o pase por el taller para preparar el presupuesto."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "guia_sintomas.md#La moto no arranca"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "diagnostico de arranque"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": false,
+    "operaciones_faltan": [
+      "diagnostico de arranque"
+    ],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 10744,
+  "segundos": 15.78,
+  "coste_usd": 0.002149,
+  "trace_id": "f7c32c75b9bdbe989100d72e70d63431"
+}

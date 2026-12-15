@@ -1,0 +1,78 @@
+{
+  "id": "e17",
+  "version": "v1",
+  "tipo": "averia",
+  "modelo": "Kawasaki Z650",
+  "trampa": null,
+  "peticion": "z650 pierde fuerza en las subidas, sobre todo con el gas abrierto. desde hace 2 semanas",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "c77294282e8de085c483a2965b786f47"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Kawasaki",
+      "modelo": "Z650",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [
+      {
+        "descripcion": "diagnostico de perdida de potencia",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "1.0"
+      }
+    ],
+    "subtotal": "48.00",
+    "iva": "10.08",
+    "total": "58.08",
+    "observaciones": [
+      "No constan el año ni el kilometraje de la moto: faltan datos y se requiere revision presencial.",
+      "El sintoma de perdida de potencia, sobre todo en subidas y con el gas abierto, apunta a filtro de aire obstruido, bujias gastadas, aceite bajo/viejo, arrastre de la transmision o fugas de admision. El diagnostico definitivo es presencial: no se presupuestan piezas hasta confirmarlo."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "kawasaki-z650.md#Sintomas frecuentes > Perdida de potencia"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "diagnostico de perdida de potencia"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 10243,
+  "segundos": 12.62,
+  "coste_usd": 0.002049,
+  "trace_id": "c77294282e8de085c483a2965b786f47"
+}

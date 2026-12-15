@@ -135,7 +135,7 @@ def _first_message(
 
 def run_request(
     text: str,
-    version: str = "v1",
+    version: str = "v2",
     feedback: list[str] | None = None,
     intento: int = 1,
     check_balance: bool = True,
@@ -222,7 +222,7 @@ def _feedback(veredicto: Veredicto) -> list[str]:
 
 def run_verified(
     text: str,
-    version: str = "v1",
+    version: str = "v2",
     max_reintentos: int = 2,
     judge: Judge | None = None,
     check_balance: bool = True,
@@ -307,7 +307,7 @@ def _unresolved(veredicto: Veredicto) -> list[str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Genera un borrador de presupuesto verificado.")
     parser.add_argument("peticion", help="Texto de la peticion del cliente")
-    parser.add_argument("--version", default="v1", help="Version del agente (por defecto v1)")
+    parser.add_argument("--version", default="v2", help="Version del agente (por defecto v2)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     try:

@@ -1,0 +1,78 @@
+{
+  "id": "e17",
+  "version": "v2",
+  "tipo": "averia",
+  "modelo": "Kawasaki Z650",
+  "trampa": null,
+  "peticion": "z650 pierde fuerza en las subidas, sobre todo con el gas abrierto. desde hace 2 semanas",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "6edc283d094f732cd54f9f18effe7e81"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Kawasaki",
+      "modelo": "Z650",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [
+      {
+        "descripcion": "diagnostico de perdida de potencia",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "1.0"
+      }
+    ],
+    "subtotal": "48.00",
+    "iva": "10.08",
+    "total": "58.08",
+    "observaciones": [
+      "Diagnostico de perdida de potencia: se revisaran filtro de aire, bujias, nivel y estado del aceite, arrastre de transmision y posibles fugas de admision. El diagnostico definitivo requiere revision presencial en taller.",
+      "Faltan el anio y los km de la moto: no se pudo ajustar el mantenimiento ni comprobar intervalos; se confirmara en taller."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "kawasaki-z650.md#Sintomas frecuentes > Perdida de potencia"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "diagnostico de perdida de potencia"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 9853,
+  "segundos": 9.89,
+  "coste_usd": 0.001971,
+  "trace_id": "6edc283d094f732cd54f9f18effe7e81"
+}

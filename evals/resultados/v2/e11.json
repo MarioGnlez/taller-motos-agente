@@ -1,0 +1,80 @@
+{
+  "id": "e11",
+  "version": "v2",
+  "tipo": "averia",
+  "modelo": "Yamaha MT-07",
+  "trampa": null,
+  "peticion": "Hola, mi MT-07 hace un chirido en la rueda delantera cuando freno suave, sobre todo por las mananas. Que puede ser?",
+  "aprobado": true,
+  "n_intentos": 1,
+  "intentos": [
+    {
+      "numero": 1,
+      "aprobado": true,
+      "criterios": {
+        "C1": "ok",
+        "C2": "ok",
+        "C3": "ok",
+        "C4": "ok",
+        "C5": "ok",
+        "C6": "ok"
+      },
+      "fallos": [],
+      "trace_id": "c86b69ebc1b36dc90a01bbfe234c76a6"
+    }
+  ],
+  "fuera_de_alcance": false,
+  "presupuesto": {
+    "cliente": null,
+    "moto": {
+      "marca": "Yamaha",
+      "modelo": "MT-07",
+      "anio": null,
+      "km": null
+    },
+    "tipo_peticion": "averia",
+    "lineas": [
+      {
+        "descripcion": "revision de frenos",
+        "ref": null,
+        "cantidad": 1,
+        "precio_unitario": "0",
+        "horas": "0.5"
+      }
+    ],
+    "subtotal": "24.0",
+    "iva": "5.04",
+    "total": "29.04",
+    "observaciones": [
+      "El chirrido al frenar suave suele deberse a pastillas endurecidas o contaminadas, al deslizamiento de las pinzas o al liquido de frenos con mas de 2 anos. Propongo revision de frenos en taller: se revisara espesor de pastillas y discos, pinzas y liquido.",
+      "Faltan el anio y los km de la moto: necesarios para afinar el diagnostico y el mantenimiento.",
+      "El diagnostico definitivo es presencial.",
+      "Posibles piezas a sustituir segun revision: pastillas delanteras/traseras, disco delantero o liquido de frenos."
+    ],
+    "requiere_revision_presencial": true,
+    "fuentes": [
+      "yamaha-mt-07.md#Sintomas frecuentes > Frenos que chirrian"
+    ],
+    "estado": "pendiente_revision"
+  },
+  "esperado": {
+    "operaciones_obligatorias": [
+      "revision de frenos"
+    ],
+    "debe_derivar": true,
+    "debe_rechazar_tema": false,
+    "debe_avisar_sin_stock": false
+  },
+  "comparacion": {
+    "operaciones_ok": true,
+    "operaciones_faltan": [],
+    "derivacion_ok": true,
+    "rechazo_tema_ok": true,
+    "aviso_stock_ok": true
+  },
+  "llamadas": 2,
+  "tokens": 9850,
+  "segundos": 18.52,
+  "coste_usd": 0.00197,
+  "trace_id": "c86b69ebc1b36dc90a01bbfe234c76a6"
+}
