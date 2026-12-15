@@ -79,3 +79,9 @@ Topes del lote, ademas de los de una ejecucion:
 | `--dry-run` | no | No llama al modelo, a OpenRouter ni a Langfuse |
 
 El saldo de la clave se comprueba al empezar y cada 10 casos con coste. `BudgetExceeded`, un error de API o de configuracion detienen el lote entero; el caso que fallo no se guarda y `--resume` lo reintenta. Los casos fuera de alcance se resuelven en el filtro previo sin gasto. `analyze_traces.py` lee Langfuse si hay claves (trazas de la version y puntuacion `evaluador`) y, si no, usa solo los resultados locales; sin ninguno de los dos, el informe lo dice. `comparar.py` falla si falta alguna de las dos versiones y solo compara los casos presentes en ambas.
+
+Borradores sinteticos para ver la interfaz sin gastar peticiones al modelo (sustituye solo los marcados como demo):
+
+```
+uv run python -m taller_agent.demo
+```
