@@ -626,9 +626,18 @@ def build_app(
     return demo
 
 
+# La grabacion de pantalla (Screen Studio), la PWA y el historial de ejecuciones siguen activos
+# en Gradio, pero no se muestran en el panel de configuracion.
+OCULTAR_AJUSTES = """
+.banner-wrap:has(.record-button),
+.banner-wrap:has(> p > code),
+.banner-wrap.history-section { display: none !important; }
+"""
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    build_app().launch(theme=gr.themes.Default())
+    build_app().launch(theme=gr.themes.Default(), footer_links=["settings"], css=OCULTAR_AJUSTES)
 
 
 if __name__ == "__main__":
