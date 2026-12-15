@@ -134,6 +134,9 @@ def test_guardar_borrador_writes_json_and_markdown(tmp_path: Path):
     assert data["moto"]["km"] == 19800
     markdown = first.ruta_markdown.read_text(encoding="utf-8")
     assert "Total: 29.04 EUR" in markdown
+    assert "## Mano de obra" in markdown and "## Piezas" not in markdown
+    assert "| Cambio de aceite | 0.5 | 48 EUR | 24.00 |" in markdown
+    assert "Subtotal piezas: 0 EUR" in markdown and "Subtotal mano de obra: 24.00 EUR" in markdown
     assert len(list(tmp_path.iterdir())) == 4
 
 

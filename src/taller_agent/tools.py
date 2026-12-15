@@ -152,6 +152,27 @@ def importe_linea(linea: LineaPresupuesto) -> Decimal:
     return _money(linea.cantidad * linea.precio_unitario + linea.horas * LABOR_RATE_EUR)
 
 
+def separar_lineas(
+    lineas: list[LineaPresupuesto],
+) -> tuple[list[tuple[LineaPresupuesto, Decimal]], list[tuple[LineaPresupuesto, Decimal]]]:
+    """Reparte las lineas en piezas y mano de obra con su importe, solo para mostrarlas.
+
+    Una linea con horas va a mano de obra; una con ref o precio (o sin horas) va a piezas;
+    la que tiene ambas sale en las dos. calcular_total_fn no cambia.
+    """
+    piezas, operaciones = [], []
+    for line in lineas:
+        if line.ref or line.precio_unitario or not line.horas:
+            piezas.append((line, _money(line.cantidad * line.precio_unitario)))
+        if line.horas:
+            operaciones.append((line, _money(line.horas * LABOR_RATE_EUR)))
+    return piezas, operaciones
+
+
+def suma_importes(filas: list[tuple[LineaPresupuesto, Decimal]]) -> Decimal:
+    return sum((importe for _, importe in filas), Decimal("0"))
+
+
 def calcular_total_fn(lineas: list[LineaPresupuesto]) -> Totales:
     subtotal = sum((importe_linea(linea) for linea in lineas), Decimal("0"))
     iva = _money(subtotal * VAT_RATE)
@@ -314,17 +335,37 @@ def _render_markdown(p: Presupuesto) -> str:
         f"- Moto: {', '.join(detalles)}",
         f"- Tipo de peticion: {p.tipo_peticion.value}",
         f"- Requiere revision presencial: {'si' if p.requiere_revision_presencial else 'no'}",
-        "",
-        "| Concepto | Ref | Cant. | Precio unit. | Horas | Importe |",
-        "|---|---|---|---|---|---|",
     ]
-    for line in p.lineas:
-        out.append(
-            f"| {line.descripcion} | {line.ref or '-'} | {line.cantidad} | "
-            f"{line.precio_unitario} | {line.horas} | {importe_linea(line)} |"
-        )
+    piezas, operaciones = separar_lineas(p.lineas)
+    if piezas:
+        out += [
+            "",
+            "## Piezas",
+            "",
+            "| Ref | Descripcion | Cant. | Precio unit. | Importe |",
+            "|---|---|---|---|---|",
+        ]
+        out += [
+            f"| {line.ref or '-'} | {line.descripcion} | {line.cantidad} | "
+            f"{line.precio_unitario} | {importe} |"
+            for line, importe in piezas
+        ]
+    if operaciones:
+        out += [
+            "",
+            "## Mano de obra",
+            "",
+            "| Operacion | Horas | Tarifa/h | Importe |",
+            "|---|---|---|---|",
+        ]
+        out += [
+            f"| {line.descripcion} | {line.horas} | {LABOR_RATE_EUR} EUR | {importe} |"
+            for line, importe in operaciones
+        ]
     out += [
         "",
+        f"Subtotal piezas: {suma_importes(piezas)} EUR",
+        f"Subtotal mano de obra: {suma_importes(operaciones)} EUR",
         f"Subtotal: {p.subtotal} EUR",
         f"IVA ({VAT_RATE * 100:.0f} %): {p.iva} EUR",
         f"Total: {p.total} EUR",

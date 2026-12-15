@@ -8,6 +8,7 @@ El diseno de referencia esta en la seccion 4 de [PLAN.md](../../PLAN.md). Estado
 - `schemas.py`: modelos Pydantic del presupuesto.
 - `tools.py`: las herramientas como funciones puras (`*_fn`) y, salvo guardar el borrador, su envoltorio `@tool` para el agente. Deterministas anadidas: `extraer_datos_peticion`, `intervalo_mantenimiento` (usa `rag.interval_chunk`), `buscar_alternativas` y `armar_presupuesto`, que monta las lineas con precios y horas reales y devuelve totales y avisos.
 - `scope.py`: `clasificar_peticion(texto)` decide sin LLM si la peticion trata de motos; `presupuesto_fuera_de_alcance()` construye el borrador vacio de un rechazo.
+- `tools.separar_lineas()`: reparte las lineas en piezas y mano de obra solo para mostrarlas (una linea con ref o precio es pieza, una con horas es mano de obra, una con ambas sale en las dos); `calcular_total_fn` no cambia y el Markdown del borrador usa la misma separacion.
 - `data_check.py`: validacion de `data/`.
 
 - `agent.py`: `build_agent(version)` con `create_deep_agent`, las herramientas y `response_format=Presupuesto`; el prompt de cada version vive en `prompts/<version>.md`.
@@ -45,3 +46,7 @@ Un `RunGuard` compartido por agente, juez y reintentos aplica el tope de la peti
 ## Llamadas al modelo por peticion
 
 Camino normal: 1 llamada del agente (contexto precalculado, sin herramientas) y 0 del juez. Averia, combinada o datos incompletos: 1 mas del juez. Fuera de alcance: 0. Cada reintento del bucle de verificacion suma una llamada del agente y el juez solo vuelve a llamarse si los fallos deterministas han desaparecido. El guardado del borrador lo hace el codigo (la interfaz o el CLI), no el agente.
+
+## Interfaz (`app/app.py`)
+
+Chat a la izquierda (pestanas Chat y Borradores) y panel del presupuesto con la revision humana a la derecha. Cada mensaje pasa por `triaje(previo, nuevo)`, que decide en codigo y sin llamar al modelo (usa `scope.clasificar_peticion` y `context.analizar`): ajena (se responde y no se acumula), falta modelo, falta km, falta motivo o listo. El texto de los mensajes de datos se acumula en un `gr.State` y es lo que recibe `run_verified`; tras generar el borrador se vacia. Solo con `listo` se llama a `submit_request` (limite por minuto, errores traducidos por `error_message`, guardado con `drafts.save_draft`). El manejador del chat es un generador: respuesta inicial, mensaje de progreso y resumen final (`chat_summary`). Los botones de revision solo se activan con un borrador abierto, ya sea recien generado o abierto desde la lista.

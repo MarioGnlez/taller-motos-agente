@@ -7,7 +7,7 @@
 | 2 RAG y herramientas | hecho | `rag.py`, `tools.py`, `schemas.py`, `models.py`. 127 fragmentos indexados, 25 tests sin LLM |
 | 3 Bucle del agente | bloqueado | Codigo y tests con modelo falso hechos (`agent.py`, `pipeline.py`, `tracing.py`, `prompts/v1.md`). Topes de gasto hechos (`limits.py`). La clave de OpenRouter esta agotada: falta una clave con saldo. Falta comprobar con LLM real y ver las trazas en Langfuse: necesita las claves en `.env` |
 | 4 Verificacion | bloqueado | Codigo y tests sin red hechos (`verifier.py`, `run_verified` en `pipeline.py`). Falta el caso documentado con traza real, que necesita clave de OpenRouter con saldo y las de Langfuse; el juez real tampoco esta probado |
-| 5 Interfaz Gradio | codigo hecho | `app/app.py` y `drafts.py`, 143 tests sin red. Arranca (`uv run app/app.py`, puerto 7860). Falta probar el flujo completo en navegador con LLM real |
+| 5 Interfaz Gradio | codigo hecho | `app/app.py` (chat con panel de presupuesto y revision, rediseno del 2026-12-15) y `drafts.py`, 223 tests sin red. Arranca (`uv run app/app.py`, puerto 7860). Falta probar el flujo completo en navegador con LLM real |
 | 6 Bucle de mejora | pendiente | |
 | 7 Memoria | borrador escrito | `docs/memoria.md` con los 9 puntos y los diagramas en `docs/diagramas/`. El punto 7 (bucle de mejora) y los enlaces del punto 9 quedan marcados como pendientes: se rellenan con `docs/mejora/` tras ejecutar las evals con LLM real |
 | 8 Pulido y entrega | borrador escrito | README completo, `docs/guion_video.md` con lista de comprobacion y `CHANGELOG.md`. Falta: capturas de la interfaz, video, trazas publicas y modelo final (Mario). El bucle de eventos opcional no se ha hecho |

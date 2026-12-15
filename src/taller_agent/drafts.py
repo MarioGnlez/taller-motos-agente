@@ -64,6 +64,7 @@ def list_drafts(directorio: Path | None = None) -> list[dict]:
                 "moto": f"{presupuesto.moto.marca} {presupuesto.moto.modelo}".strip(),
                 "tipo": presupuesto.tipo_peticion.value,
                 "total": presupuesto.total,
+                "demo": bool(meta.get("demo")),
                 "fecha": (meta.get("decision") or {}).get("fecha") or meta.get("creado", ""),
             }
         )

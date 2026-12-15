@@ -47,7 +47,7 @@ Interfaz web (puerto 7860):
 ```
 uv run app/app.py
 ```
-Escribe la peticion o elige un ejemplo, revisa el borrador, el veredicto por criterio y las fuentes, y pulsa Aprobar, Editar o Rechazar. Los borradores se guardan en `salidas/borradores/` (JSON y Markdown) y la decision se envia a Langfuse como puntuacion `decision_humana`.
+Escribe en el chat el modelo de tu moto y lo que necesitas (o pulsa un ejemplo). Si falta el modelo o los km, el asistente te los pregunta sin consultar al modelo de lenguaje; con los datos completos prepara el borrador y lo resume en el chat. A la derecha se ve el presupuesto (piezas, mano de obra, totales, avisos, fuentes, veredicto y uso) y, bajo el comentario, los botones Aprobar, Editar (edita las tablas y las observaciones y recalcula) y Rechazar. La pestana Borradores lista los guardados, con filtro por estado; al pulsar una fila se abre en el mismo panel. Nueva conversacion limpia el chat. Los borradores se guardan en `salidas/borradores/` (JSON y Markdown) y la decision se envia a Langfuse como puntuacion `decision_humana`.
 
 Capturas de la interfaz: pendiente, irán en `docs/img/`.
 
