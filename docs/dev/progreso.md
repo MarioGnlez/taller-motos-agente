@@ -28,3 +28,7 @@ Peticion de mantenimiento (MT-07, 19800 km) con `nvidia/nemotron-3.5-super-vl:fr
 ## Pedido por Mario (2026-12-14)
 - [x] **Bloqueo de temas ajenos:** `scope.py` rechaza sin LLM lo claramente ajeno (integrado en `run_request` y `run_verified`), el prompt v1 limita el rol y C5 del juez no contesta lo ajeno. Tests en `tests/test_scope.py`. Falta el conjunto de evals con casos trampa fuera de tema (fase 6) y probarlo con LLM real.
 - [x] **Mas herramientas deterministas:** `extraer_datos_peticion`, `intervalo_mantenimiento`, `armar_presupuesto` y `buscar_alternativas` en `tools.py`, y prompt v1 con el flujo corto. Sin validador previo a guardar: C1-C3 y C6 ya cubren el borrador. Falta medir el ahorro de tokens en la fase 6.
+
+## Interfaz en dos vistas (2026-12-15)
+- [x] `app/app.py` separa la **vista de cliente** (chat y presupuesto en solo lectura, sin evaluador ni botones de decision) de la **vista de taller** (contadores, cola de borradores con filtro, edicion y Aprobar/Guardar cambios/Rechazar). Cada vista tiene cabecera y color propios. La vista de taller no tiene acceso con contrasena: queda pendiente si se despliega fuera de local.
+- [x] Fallos reales con el modelo gratuito corregidos: respuestas cortadas por `max_tokens` (el modelo razona antes de contestar; topes de salida subidos y la cache no guarda respuestas cortadas) y juez sin veredicto (C4 y C5 quedan "no evaluado").

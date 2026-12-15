@@ -138,7 +138,7 @@ def eur(valor: Decimal | int | str) -> str:
 
 def moto_texto(p: Presupuesto) -> str:
     moto = p.moto
-    texto = f"{moto.marca} {moto.modelo}".strip()
+    texto = drafts.nombre_moto(moto.marca, moto.modelo)
     if moto.anio:
         texto += f" ({moto.anio})"
     if moto.km is not None:
@@ -209,13 +209,6 @@ def header_html(p: Presupuesto, meta: dict) -> str:
     )
 
 
-def empty_header_html() -> str:
-    return (
-        '<div style="opacity:0.7">Aqui aparecera el presupuesto cuando el agente lo prepare, '
-        "o cuando abras un borrador de la pestana Borradores.</div>"
-    )
-
-
 def confirmation_html(mensaje: str, estado: Estado | None = None, error: bool = False) -> str:
     if not mensaje:
         return ""
@@ -258,7 +251,8 @@ def chat_summary(p: Presupuesto, meta: dict) -> str:
         horas = sum((li.horas for li, _ in operaciones), Decimal("0"))
         nombres = ", ".join(li.descripcion for li, _ in operaciones)
         partes.append(f"mano de obra ({horas} h a {LABOR_RATE_EUR} EUR/h): {nombres}")
-    texto = f"Ya tienes un borrador de presupuesto para tu {p.moto.marca} {p.moto.modelo}.\n\n"
+    moto = drafts.nombre_moto(p.moto.marca, p.moto.modelo)
+    texto = f"Ya tienes un borrador de presupuesto para tu {moto}.\n\n"
     texto += ("Incluye " + "; ".join(partes) + ".") if partes else "De momento no incluye lineas."
     texto += f"\n\nImporte total: {eur(p.total)} (IVA del {VAT_RATE * 100:.0f} % incluido)."
     stock = [o for o in p.observaciones if "stock" in o.lower()]
@@ -400,6 +394,185 @@ def drafts_table(directorio: Path | None = None, filtro: str = "Todos") -> list[
     ]
 
 
+ETIQUETA_CLIENTE = {
+    Estado.PENDIENTE_REVISION: "En revisión por el taller",
+    Estado.NO_VERIFICADO: "En revisión por el taller",
+    Estado.APROBADO: "Confirmado por el taller",
+    Estado.EDITADO: "Confirmado por el taller (con ajustes)",
+    Estado.RECHAZADO: "El taller te contactará",
+}
+
+
+def _tabla_html(cabeceras: list[str], filas: list[list[str]], numericas: set[int]) -> str:
+    th = "".join(
+        f'<th class="{"num" if n in numericas else ""}">{html.escape(c)}</th>'
+        for n, c in enumerate(cabeceras)
+    )
+    cuerpo = "".join(
+        "<tr>"
+        + "".join(
+            f'<td class="{"num" if n in numericas else ""}">{html.escape(str(v))}</td>'
+            for n, v in enumerate(fila)
+        )
+        + "</tr>"
+        for fila in filas
+    )
+    return f"<table><thead><tr>{th}</tr></thead><tbody>{cuerpo}</tbody></table>"
+
+
+def tarjeta_cliente_html(p: Presupuesto) -> str:
+    """Presupuesto en solo lectura para el cliente: sin evaluador ni botones de decision."""
+    piezas, operaciones = separar_lineas(p.lineas)
+    bloques = []
+    if piezas:
+        filas = [
+            [li.descripcion, li.cantidad, eur(li.precio_unitario), eur(imp)] for li, imp in piezas
+        ]
+        bloques.append(
+            "<h4>Piezas</h4>"
+            + _tabla_html(["Pieza", "Cant.", "Precio", "Importe"], filas, {1, 2, 3})
+        )
+    if operaciones:
+        filas = [[li.descripcion, f"{li.horas} h", eur(imp)] for li, imp in operaciones]
+        bloques.append(
+            f"<h4>Mano de obra ({LABOR_RATE_EUR} EUR/h)</h4>"
+            + _tabla_html(["Trabajo", "Tiempo", "Importe"], filas, {1, 2})
+        )
+    if not bloques:
+        bloques.append('<p class="suave">De momento no hay líneas en el presupuesto.</p>')
+    avisos = list(p.observaciones)
+    if p.requiere_revision_presencial:
+        avisos.insert(0, "El diagnóstico definitivo se hace en el taller.")
+    caja = ""
+    if avisos:
+        items = "".join(f"<li>{html.escape(a)}</li>" for a in avisos)
+        caja = f'<div class="aviso"><b>Ten en cuenta</b><ul>{items}</ul></div>'
+    estado = html.escape(ETIQUETA_CLIENTE[p.estado])
+    return (
+        '<div class="tarjeta">'
+        f'<div class="tarjeta-cab"><div class="moto">{html.escape(moto_texto(p))}</div>'
+        f'<span class="pastilla">{estado}</span></div>' + "".join(bloques) + '<div class="totales">'
+        f"<div><span>Subtotal</span><span>{eur(p.subtotal)}</span></div>"
+        f"<div><span>IVA ({VAT_RATE * 100:.0f} %)</span><span>{eur(p.iva)}</span></div>"
+        f'<div class="total"><span>Total</span><span>{eur(p.total)}</span></div></div>'
+        + caja
+        + '<p class="suave">Borrador no vinculante: un mecánico lo revisará antes de '
+        "confirmártelo.</p></div>"
+    )
+
+
+PASOS = (
+    ("Cuéntanos", "Escribe el modelo de tu moto y qué necesitas: revisión, avería o una pieza."),
+    ("Preparamos el borrador", "El asistente calcula piezas, mano de obra e IVA."),
+    ("Lo revisa un mecánico", "Nada se confirma hasta que el taller lo aprueba."),
+)
+
+
+def tarjeta_vacia_html() -> str:
+    pasos = "".join(
+        f'<div class="paso"><span class="num">{n}</span><div><b>{html.escape(t)}</b>'
+        f"<br>{html.escape(d)}</div></div>"
+        for n, (t, d) in enumerate(PASOS, start=1)
+    )
+    return f'<div class="tarjeta vacia"><h3>Tu presupuesto aparecerá aquí</h3>{pasos}</div>'
+
+
+def hero_html(rol: str, titulo: str, subtitulo: str, clase: str) -> str:
+    return (
+        f'<div class="hero {clase}"><span class="rol">{html.escape(rol)}</span>'
+        f"<h1>{html.escape(titulo)}</h1><p>{html.escape(subtitulo)}</p></div>"
+    )
+
+
+def stats_html(filas: list[dict]) -> str:
+    """Contadores de la cola del taller: lo que hay que revisar de un vistazo."""
+    cuenta = {e: 0 for e in Estado}
+    for f in filas:
+        cuenta[Estado(f["estado"])] += 1
+    pendientes = cuenta[Estado.PENDIENTE_REVISION] + cuenta[Estado.NO_VERIFICADO]
+    celdas = (
+        ("Por revisar", pendientes, "pendiente"),
+        ("Aprobados", cuenta[Estado.APROBADO] + cuenta[Estado.EDITADO], "aprobado"),
+        ("Rechazados", cuenta[Estado.RECHAZADO], "rechazado"),
+    )
+    return (
+        '<div class="stats">'
+        + "".join(
+            f'<div class="stat {clase}"><b>{n}</b><span>{html.escape(nombre)}</span></div>'
+            for nombre, n, clase in celdas
+        )
+        + "</div>"
+    )
+
+
+def empty_header_html() -> str:
+    return (
+        '<div class="suave">Elige un borrador de la cola para revisarlo. Aquí podrás '
+        "comprobar las piezas, la mano de obra y el veredicto del evaluador.</div>"
+    )
+
+
+CSS = """
+.gradio-container { max-width: 1280px !important; margin: 0 auto; }
+.hero { border-radius: 16px; padding: 20px 26px; color: #fff; margin-bottom: 4px; }
+.hero h1 { margin: 6px 0 2px; font-size: 1.7em; color: #fff; }
+.hero p { margin: 0; opacity: .92; color: #fff; }
+.hero .rol { display: inline-block; background: rgba(255,255,255,.22); border-radius: 999px;
+  padding: 2px 12px; font-size: .75em; letter-spacing: .08em; text-transform: uppercase; }
+.hero-cliente { background: linear-gradient(135deg, #ea580c, #f59e0b); }
+.hero-taller { background: linear-gradient(135deg, #0f172a, #334155); }
+#vistas > .tab-wrapper, #vistas > div > .tab-wrapper { margin-bottom: 8px; }
+#vistas .tab-wrapper button { font-size: 1.15em !important; font-weight: 700 !important;
+  padding: 12px 26px !important; }
+#vista-taller { border-left: 4px solid #334155; padding-left: 14px; }
+#vista-cliente { border-left: 4px solid #ea580c; padding-left: 14px; }
+.tarjeta { border: 1px solid var(--border-color-primary); border-radius: 14px; padding: 16px 18px;
+  background: var(--background-fill-primary); }
+.tarjeta h3, .tarjeta h4 { margin: 8px 0 6px; }
+.tarjeta-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  flex-wrap: wrap; }
+.tarjeta .moto { font-size: 1.2em; font-weight: 700; }
+.pastilla { background: rgba(234,88,12,.15); color: #c2410c; border-radius: 999px;
+  padding: 3px 12px; font-size: .82em; font-weight: 600; }
+.tarjeta table { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+.tarjeta th { text-align: left; font-size: .8em; opacity: .7; font-weight: 600;
+  border-bottom: 1px solid var(--border-color-primary); padding: 4px 6px; }
+.tarjeta table, .tarjeta th, .tarjeta td { border-left: 0; border-right: 0; border-top: 0; }
+.tarjeta td { padding: 6px; border-bottom: 1px solid var(--border-color-primary); }
+.tarjeta .num { text-align: right; white-space: nowrap; }
+.totales { margin: 12px 0 6px auto; max-width: 280px; }
+.totales div { display: flex; justify-content: space-between; padding: 2px 0; }
+.totales .total { font-size: 1.25em; font-weight: 800; border-top: 2px solid #ea580c;
+  margin-top: 4px; padding-top: 6px; }
+.aviso { border-left: 4px solid #d97706; background: rgba(217,119,6,.12); padding: 6px 12px;
+  border-radius: 6px; margin: 10px 0; }
+.aviso ul { margin: 4px 0 0; padding-left: 18px; }
+.suave { opacity: .7; font-size: .92em; }
+.paso { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; }
+.paso .num { background: #ea580c; color: #fff; width: 28px; height: 28px; flex: none;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; }
+.stats { display: flex; gap: 10px; }
+.stat { flex: 1; border-radius: 12px; padding: 10px 14px; border: 1px solid
+  var(--border-color-primary); display: flex; flex-direction: column; }
+.stat b { font-size: 1.6em; }
+.stat span { font-size: .82em; opacity: .75; }
+.stat.pendiente b { color: #d97706; } .stat.aprobado b { color: #16a34a; }
+.stat.rechazado b { color: #dc2626; }
+#envio button, #enviar { min-height: 44px; }
+"""
+
+# La grabacion de pantalla (Screen Studio), la PWA y el historial de ejecuciones siguen activos
+# en Gradio, pero no se muestran en el panel de configuracion.
+OCULTAR_AJUSTES = """
+.banner-wrap:has(.record-button),
+.banner-wrap:has(> p > code),
+.banner-wrap.history-section { display: none !important; }
+"""
+
+TEMA = gr.themes.Soft(primary_hue="orange", neutral_hue="slate")
+
+
 def build_app(
     limiter: RateLimiter | None = None,
     directorio: Path | None = None,
@@ -416,7 +589,7 @@ def build_app(
             labor_table(presupuesto),
             totals_text(presupuesto),
             "\n".join(presupuesto.observaciones),
-            "**Fuentes del manual**\n\n" + fuentes,
+            "\n".join(["**Fuentes del manual**", "", fuentes]),
             verdict_rows(meta),
             usage_text(meta),
         ]
@@ -424,39 +597,63 @@ def build_app(
     def buttons(activos: bool) -> list:
         return [gr.update(interactive=activos)] * 3
 
-    empty_view = [empty_header_html(), [], [], "", "", "", [], ""]
     with gr.Blocks(title="Taller Motos Bahia - Presupuestos") as demo:
-        gr.Markdown(
-            "# Taller Motos Bahia\nCuentanos que necesita tu moto y te preparamos un borrador de "
-            "presupuesto. Siempre lo revisa un mecanico antes de confirmarse."
-        )
         conv = gr.State(NUEVA_CONVERSACION)
+        ultimo = gr.State(None)
         path_state = gr.State(None)
-        with gr.Row(equal_height=False):
-            with gr.Column(scale=5):
-                with gr.Tabs():
-                    with gr.Tab("Chat"):
+        with gr.Tabs(elem_id="vistas"):
+            # ---------------- Vista de cliente ----------------
+            with gr.Tab("Cliente: pide tu presupuesto", elem_id="vista-cliente"):
+                gr.HTML(
+                    hero_html(
+                        "Vista de cliente",
+                        "Taller Motos Bahía",
+                        "Cuéntanos qué necesita tu moto y te preparamos un borrador de "
+                        "presupuesto. Siempre lo revisa un mecánico antes de confirmarse.",
+                        "hero-cliente",
+                    )
+                )
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=5):
                         chatbot = gr.Chatbot(
-                            height=440,
+                            height=460,
                             show_label=False,
-                            placeholder="Escribe el modelo de tu moto y que necesitas.",
+                            placeholder="Escribe el modelo de tu moto y qué necesitas.",
                         )
                         with gr.Row():
                             texto = gr.Textbox(
                                 show_label=False,
-                                placeholder="Por ejemplo: mi MT-07 tiene 20000 km, que le toca?",
+                                placeholder="Por ejemplo: mi MT-07 tiene 20000 km, ¿qué le toca?",
                                 lines=1,
                                 max_lines=4,
                                 scale=6,
                             )
-                            enviar = gr.Button("Enviar", variant="primary", scale=1)
+                            enviar = gr.Button(
+                                "Enviar", variant="primary", scale=1, elem_id="enviar"
+                            )
                         gr.Examples(
-                            examples=[[e] for e in EJEMPLOS], inputs=texto, label="Ejemplos"
+                            examples=[[e] for e in EJEMPLOS],
+                            inputs=texto,
+                            label="Prueba con un ejemplo",
                         )
-                        nueva = gr.Button("Nueva conversacion", size="sm")
-                    with gr.Tab("Borradores") as tab_borradores:
-                        filtro = gr.Dropdown(
-                            choices=list(FILTROS), value="Todos", label="Filtrar por estado"
+                        nueva = gr.Button("Empezar una conversación nueva", size="sm")
+                    with gr.Column(scale=4):
+                        tarjeta = gr.HTML(tarjeta_vacia_html())
+            # ---------------- Vista de taller ----------------
+            with gr.Tab("Taller: revisión de borradores", elem_id="vista-taller") as tab_taller:
+                gr.HTML(
+                    hero_html(
+                        "Vista de taller · uso interno",
+                        "Revisión de borradores",
+                        "Aprueba, edita o rechaza cada presupuesto antes de que llegue al cliente.",
+                        "hero-taller",
+                    )
+                )
+                estadisticas = gr.HTML()
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=4):
+                        filtro = gr.Radio(
+                            choices=list(FILTROS), value="Pendientes", label="Mostrar"
                         )
                         tabla_borradores = gr.Dataframe(
                             headers=[
@@ -469,59 +666,61 @@ def build_app(
                                 "Borrador",
                             ],
                             interactive=False,
-                            label="Pulsa una fila para abrirla en el panel del presupuesto",
+                            label="Cola de borradores (pulsa una fila para revisarla)",
                         )
                         refrescar = gr.Button("Actualizar lista", size="sm")
-            with gr.Column(scale=6):
-                gr.Markdown("## Presupuesto")
-                cabecera = gr.HTML(empty_header_html())
-                gr.Markdown("**Piezas**")
-                piezas = gr.Dataframe(
-                    headers=TABLA_PIEZAS,
-                    datatype=["str", "str", "number", "str", "str"],
-                    type="array",
-                    interactive=True,
-                    static_columns=[4],
-                    show_label=False,
-                )
-                gr.Markdown("**Mano de obra**")
-                mano_obra = gr.Dataframe(
-                    headers=TABLA_MANO_OBRA,
-                    datatype=["str", "str", "str", "str"],
-                    type="array",
-                    interactive=True,
-                    static_columns=[2, 3],
-                    show_label=False,
-                )
-                totales = gr.Markdown()
-                with gr.Group():
-                    gr.Markdown("**Revision en taller**")
-                    comentario = gr.Textbox(label="Comentario", lines=2)
-                    with gr.Row():
-                        aprobar = gr.Button("Aprobar", variant="primary", interactive=False)
-                        editar = gr.Button("Editar", interactive=False)
-                        rechazar = gr.Button("Rechazar", variant="stop", interactive=False)
-                    confirmacion = gr.HTML()
-                with gr.Accordion("Editar observaciones", open=False):
-                    observaciones = gr.Textbox(
-                        label="Observaciones y avisos (una por linea; se guardan con Editar)",
-                        lines=4,
-                    )
-                fuentes = gr.Markdown()
-                with gr.Accordion("Veredicto del evaluador (C1-C6)", open=False):
-                    veredicto = gr.Dataframe(
-                        headers=["Criterio", "Descripcion", "Resultado", "Detalle"],
-                        interactive=False,
-                        show_label=False,
-                    )
-                with gr.Accordion("Intentos y uso", open=False):
-                    uso = gr.Markdown()
+                    with gr.Column(scale=6):
+                        cabecera = gr.HTML(empty_header_html())
+                        gr.Markdown("**Piezas**")
+                        piezas = gr.Dataframe(
+                            headers=TABLA_PIEZAS,
+                            datatype=["str", "str", "number", "str", "str"],
+                            type="array",
+                            interactive=True,
+                            static_columns=[4],
+                            show_label=False,
+                        )
+                        gr.Markdown("**Mano de obra**")
+                        mano_obra = gr.Dataframe(
+                            headers=TABLA_MANO_OBRA,
+                            datatype=["str", "str", "str", "str"],
+                            type="array",
+                            interactive=True,
+                            static_columns=[2, 3],
+                            show_label=False,
+                        )
+                        totales = gr.Markdown()
+                        with gr.Group():
+                            gr.Markdown("**Decisión del taller**")
+                            comentario = gr.Textbox(label="Comentario (opcional)", lines=2)
+                            with gr.Row():
+                                aprobar = gr.Button("Aprobar", variant="primary", interactive=False)
+                                editar = gr.Button("Guardar cambios", interactive=False)
+                                rechazar = gr.Button("Rechazar", variant="stop", interactive=False)
+                            confirmacion = gr.HTML()
+                        with gr.Accordion("Editar observaciones", open=False):
+                            observaciones = gr.Textbox(
+                                label=(
+                                    "Observaciones y avisos (una por línea; "
+                                    "se guardan con Guardar cambios)"
+                                ),
+                                lines=4,
+                            )
+                        fuentes = gr.Markdown()
+                        with gr.Accordion("Veredicto del evaluador (C1-C6)", open=False):
+                            veredicto = gr.Dataframe(
+                                headers=["Criterio", "Descripcion", "Resultado", "Detalle"],
+                                interactive=False,
+                                show_label=False,
+                            )
+                        with gr.Accordion("Intentos y uso", open=False):
+                            uso = gr.Markdown()
 
         vista = [cabecera, piezas, mano_obra, totales, observaciones, fuentes, veredicto, uso]
         botones = [aprobar, editar, rechazar]
         panel = [path_state, *vista, *botones, confirmacion]
-        salidas = [chatbot, texto, enviar, conv, *panel]
-        sin_cambios = [gr.skip()] * len(panel)
+        salidas = [chatbot, texto, enviar, conv, ultimo, tarjeta]
+        sin_cambios = [gr.skip()] * 2
 
         def on_message(mensaje, historial, estado):
             historial = list(historial or [])
@@ -567,9 +766,7 @@ def build_app(
                 gr.update(interactive=True),
                 NUEVA_CONVERSACION,
                 str(path),
-                *view(presupuesto, meta),
-                *buttons(True),
-                "",
+                tarjeta_cliente_html(presupuesto),
             )
 
         gr.on(
@@ -581,9 +778,9 @@ def build_app(
         )
 
         def on_new():
-            return [], "", NUEVA_CONVERSACION, None, *empty_view, *buttons(False), ""
+            return [], "", NUEVA_CONVERSACION, None, tarjeta_vacia_html()
 
-        nueva.click(on_new, None, [chatbot, texto, conv, *panel])
+        nueva.click(on_new, None, [chatbot, texto, conv, ultimo, tarjeta])
 
         def on_review(decision):
             def handler(path, comment, rows_piezas, rows_obra, obs):
@@ -597,6 +794,7 @@ def build_app(
 
             return handler
 
+        on_refresh_cola = _refrescar(folder)
         for boton, decision in (
             (aprobar, Estado.APROBADO),
             (editar, Estado.EDITADO),
@@ -606,10 +804,11 @@ def build_app(
                 on_review(decision),
                 [path_state, comentario, piezas, mano_obra, observaciones],
                 [*vista, confirmacion],
-            )
+            ).then(on_refresh_cola, filtro, [tabla_borradores, estadisticas])
 
-        def on_refresh(filtro_actual):
-            return drafts_table(folder, filtro_actual)
+        for disparador in (refrescar.click, filtro.change, tab_taller.select):
+            disparador(on_refresh_cola, filtro, [tabla_borradores, estadisticas])
+        demo.load(on_refresh_cola, filtro, [tabla_borradores, estadisticas])
 
         def on_open(evento: gr.SelectData):
             nombre = str(evento.row_value[-1]) if evento.row_value else ""
@@ -619,25 +818,21 @@ def build_app(
             presupuesto, meta = drafts.load_draft(path)
             return [str(path), *view(presupuesto, meta), *buttons(True), ""]
 
-        for disparador in (refrescar.click, filtro.change, tab_borradores.select):
-            disparador(on_refresh, filtro, tabla_borradores)
-        demo.load(on_refresh, filtro, tabla_borradores)
         tabla_borradores.select(on_open, None, panel)
     return demo
 
 
-# La grabacion de pantalla (Screen Studio), la PWA y el historial de ejecuciones siguen activos
-# en Gradio, pero no se muestran en el panel de configuracion.
-OCULTAR_AJUSTES = """
-.banner-wrap:has(.record-button),
-.banner-wrap:has(> p > code),
-.banner-wrap.history-section { display: none !important; }
-"""
+def _refrescar(folder: Path):
+    def on_refresh(filtro_actual):
+        todos = drafts.list_drafts(folder)
+        return drafts_table(folder, filtro_actual), stats_html(todos)
+
+    return on_refresh
 
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    build_app().launch(theme=gr.themes.Default(), footer_links=["settings"], css=OCULTAR_AJUSTES)
+    build_app().launch(theme=TEMA, footer_links=["settings"], css=CSS + OCULTAR_AJUSTES)
 
 
 if __name__ == "__main__":

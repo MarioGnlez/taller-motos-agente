@@ -322,3 +322,16 @@ def test_chat_shows_api_errors_in_clear_spanish(monkeypatch, tmp_path):
     ultimo = pasos[-1][0][-1]["content"]
     assert "No he podido consultar al modelo" in ultimo and "Traceback" not in ultimo
     assert drafts.list_drafts(tmp_path) == []
+
+
+def test_client_card_hides_internal_details_and_shows_labor():
+    p = _budget()
+    card = app.tarjeta_cliente_html(p)
+    assert "Mano de obra" in card and "Total" in card and "En revisión por el taller" in card
+    assert "Aprobar" not in card and "C1" not in card and "evaluador" not in card.lower()
+
+
+def test_workshop_stats_count_by_state():
+    filas = [{"estado": "pendiente_revision"}, {"estado": "no_verificado"}, {"estado": "aprobado"}]
+    out = app.stats_html(filas)
+    assert ">2</b><span>Por revisar" in out and ">1</b><span>Aprobados" in out

@@ -248,3 +248,16 @@ def test_identical_request_is_served_from_the_cache_without_a_real_call(run, tmp
     assert second.calls == 0 and counter.used() == 1
     assert two.llamadas == 0 and two.tokens == 0
     assert two.presupuesto == one.presupuesto
+
+
+def test_normalizar_borrador_quita_marca_repetida_y_cliente_none():
+    from taller_agent.context import _limpiar_identidad
+    from taller_agent.schemas import Moto, Presupuesto, TipoPeticion
+
+    p = Presupuesto(
+        moto=Moto(marca="Yamaha", modelo="Yamaha MT-07"),
+        tipo_peticion=TipoPeticion.MANTENIMIENTO,
+        cliente="None",
+    )
+    limpio = _limpiar_identidad(p)
+    assert limpio.moto.modelo == "MT-07" and limpio.cliente is None
