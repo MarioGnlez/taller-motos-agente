@@ -8,3 +8,5 @@
 - Claves gratuitas: el contador diario es local (por proceso y fichero) y cuenta cada intento, reintentos de 429 incluidos; si se comparte la clave con otra aplicacion, el tope real puede alcanzarse antes que el local. El cuerpo exacto de los 429 de OpenRouter no esta comprobado con respuestas reales.
 - deepagents anade sus propias herramientas (planificacion, ficheros, subagentes); el prompt pide no usarlas, pero un modelo real podria gastar llamadas en ellas. Solo esta comprobado el flujo con modelo falso (una llamada).
 - La cache en disco repite la misma respuesta: para evaluar un cambio de prompt o de modelo hay que desactivarla (`LLM_CACHE=false`).
+- Los modelos `:free` de OpenRouter devuelven 429 `upstream_provider_shared_pool` cuando el proveedor esta saturado; no cuenta en el limite diario de la clave. Cambiar `OPENROUTER_MODEL` a otro modelo gratuito o reintentar mas tarde.
+- Con el modelo gratuito, el borrador sale con `cliente` igual a la cadena "None" y el modelo repetido en `moto.modelo` ("Yamaha MT-07" con marca "Yamaha"); pendiente de normalizar en `normalizar_borrador`.

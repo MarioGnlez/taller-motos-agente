@@ -15,6 +15,9 @@
 ## Optimizar peticiones para claves gratuitas
 - [x] Contexto precalculado (`context.py`), prompt v1 para una sola llamada, `normalizar_borrador`, limitador por minuto y contador diario (`ratelimit.py`), gestion de 429, cache en disco (`llm_cache.py`), `JUDGE_MODE`, `LLM_BASE_URL` con saldo cacheado y `run_eval` con estimacion de peticiones. Medido con modelo falso: camino normal 1 llamada del agente y 0 del juez; fuera de alcance 0. Sin comprobar con un modelo real (`:free`).
 
+## Primera ejecucion real (2026-12-15)
+Peticion de mantenimiento (MT-07, 19800 km) con `nvidia/nemotron-3.5-super-vl:free`: 1 llamada real al modelo, C1-C6 en ok, 0 USD, sin trazas (faltan las claves de Langfuse). Quedan por probar averia, pieza, combinada y fuera de alcance.
+
 ## Bloqueado por Mario
 - Claves de OpenRouter (con saldo) y Langfuse en `.env`.
 - Decidir el modelo final, grabar el video y hacer publicas las trazas.
