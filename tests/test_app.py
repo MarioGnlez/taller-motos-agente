@@ -335,3 +335,10 @@ def test_workshop_stats_count_by_state():
     filas = [{"estado": "pendiente_revision"}, {"estado": "no_verificado"}, {"estado": "aprobado"}]
     out = app.stats_html(filas)
     assert ">2</b><span>Por revisar" in out and ">1</b><span>Aprobados" in out
+
+
+def test_chat_summary_ignores_observations_that_only_mention_stock():
+    p = _budget().model_copy(update={"observaciones": ["No hay avisos de stock."]})
+    assert "Ojo con el stock" not in app.chat_summary(p, {})
+    p = p.model_copy(update={"observaciones": ["Aviso de stock: X1 tiene stock 0."]})
+    assert "Ojo con el stock" in app.chat_summary(p, {})

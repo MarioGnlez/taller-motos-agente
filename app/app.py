@@ -255,7 +255,7 @@ def chat_summary(p: Presupuesto, meta: dict) -> str:
     texto = f"Ya tienes un borrador de presupuesto para tu {moto}.\n\n"
     texto += ("Incluye " + "; ".join(partes) + ".") if partes else "De momento no incluye lineas."
     texto += f"\n\nImporte total: {eur(p.total)} (IVA del {VAT_RATE * 100:.0f} % incluido)."
-    stock = [o for o in p.observaciones if "stock" in o.lower()]
+    stock = [o for o in p.observaciones if o.lower().startswith("aviso de stock")]
     if stock:
         texto += "\n\nOjo con el stock: " + " ".join(stock)
     texto += (
